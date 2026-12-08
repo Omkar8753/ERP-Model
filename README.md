@@ -1,4 +1,4 @@
-# ERP System
+# ERP-Model
 
 A multi-company ERP monorepo. The first implementation milestone provides the application foundation, PostgreSQL/Prisma setup, cookie-based authentication, authorization primitives, and a protected dashboard shell. Further ERP modules are intentionally staged rather than represented as nonfunctional demos.
 

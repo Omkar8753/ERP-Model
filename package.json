@@ -1,0 +1,33 @@
+{
+  "name": "erp-system",
+  "version": "0.1.0",
+  "private": true,
+  "workspaces": [
+    "apps/api",
+    "apps/web",
+    "packages/shared",
+    "packages/types"
+  ],
+  "scripts": {
+    "build": "npm run build --workspaces --if-present",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present",
+    "dev": "concurrently \"npm run start:dev -w @erp/api\" \"npm run dev -w @erp/web\"",
+    "dev:api": "npm run start:dev -w @erp/api",
+    "dev:web": "npm run dev -w @erp/web",
+    "db:generate": "npm run db:generate -w @erp/api",
+    "db:migrate": "npm run db:migrate -w @erp/api",
+    "db:seed": "npm run db:seed -w @erp/api"
+  },
+  "devDependencies": {
+    "concurrently": "^9.2.1",
+    "typescript": "^5.9.3"
+  },
+  "overrides": {
+    "deepmerge-ts": "^8.0.2",
+    "effect": "^3.22.1"
+  },
+  "engines": {
+    "node": ">=20.19.0"
+  }
+}

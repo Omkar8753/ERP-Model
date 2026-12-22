@@ -25,6 +25,27 @@ See the [implementation plan](./docs/implementation-plan.md) for phase gates and
 6. Start both applications: `npm run dev`
 7. Open <http://localhost:5173>. The API runs at <http://localhost:3000>; API docs are at <http://localhost:3000/api/docs>.
 
+## Company login pages
+
+The company picker is available at <http://localhost:5173/login>. Each example tenant has a stable local sign-in URL:
+
+- [Reliance Retail](http://localhost:5173/login/reliance-retail) — `/login/reliance-retail`
+- [ICICI Bank](http://localhost:5173/login/icici-bank) — `/login/icici-bank`
+- [Blinkit](http://localhost:5173/login/blinkit) — `/login/blinkit`
+- [Xpressbees](http://localhost:5173/login/xpressbees) — `/login/xpressbees`
+
+These are example tenant labels with neutral, locally rendered artwork; no official logos or company assets are used. The company registry and reusable login page live under `apps/web/src/data`, `apps/web/src/components`, and `apps/web/src/pages`. The shared brand stylesheet is scoped to its picker or active company root, and the per-company palette/copy comes from the typed registry.
+
+The URL slug is only a requested tenant. `POST /api/v1/auth/login` resolves it against an active `Company.slug` and requires an explicit `UserRole.companyId` membership before setting the existing HTTP-only cookies. The signed access and refresh tokens carry the resolved company ID; refresh, `/auth/me`, permission checks, password change, and the dashboard re-check or use that server-verified context. A browser-provided slug or `X-Company-ID` header cannot grant access.
+
+The schema migration derives a slug for existing company rows. The four example labels are **not** automatically provisioned as database tenants, and no employee accounts or credentials are created for them. A matching active company record and employee role assignment must be provisioned before that branded page can authenticate an employee. The development seed creates one company-scoped administrator only when its documented environment values are explicitly configured.
+
+For production custom domains, map the trusted request hostname to a company on the server. This local path-based picker is a tenant selection hint, not production tenant resolution.
+
+### Tenant-security boundary
+
+This integration binds authentication, role evaluation, and the current dashboard summary to one verified company membership. It does not yet implement PostgreSQL row-level security or tenant-scoped access for future ERP module tables. Before adding business records for multiple tenants, apply the product plan's shared-schema tenant isolation/RLS design and add cross-tenant tests for every read and write path. Platform-wide administration also needs a distinct authorization path rather than a tenant employee session.
+
 The API reads `.env` from the monorepo root. Do not commit `.env` or use development credentials in a deployed environment.
 To enable password recovery, also configure `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, and `SMTP_FROM`. The reset endpoint is unavailable until SMTP is configured; it does not expose a reset token in the API response.
 

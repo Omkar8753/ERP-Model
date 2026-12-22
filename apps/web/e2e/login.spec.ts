@@ -1,5 +1,68 @@
 import { expect, test } from "@playwright/test";
 
+test("shows the company picker with stable direct sign-in routes", async ({ page }) => {
+  await page.route("**/api/v1/auth/me", (route) =>
+    route.fulfill({ status: 401, contentType: "application/json", body: '{"message":"Unauthorized"}' })
+  );
+  await page.route("**/api/v1/auth/refresh", (route) =>
+    route.fulfill({ status: 401, contentType: "application/json", body: '{"message":"Unauthorized"}' })
+  );
+
+  await page.goto("/login");
+  await expect(page.getByRole("heading", { name: "Choose your company" })).toBeVisible();
+  for (const [name, slug] of [
+    ["Reliance Retail", "reliance-retail"],
+    ["ICICI Bank", "icici-bank"],
+    ["Blinkit", "blinkit"],
+    ["Xpressbees", "xpressbees"]
+  ]) {
+    await expect(page.getByRole("link", { name: new RegExp(name) })).toHaveAttribute("href", `/login/${slug}`);
+  }
+});
+
+test("redirects unknown company slugs to the safe company picker", async ({ page }) => {
+  await page.goto("/login/not-a-company");
+  await expect(page).toHaveURL(/\/login$/);
+  await expect(page.getByRole("heading", { name: "Choose your company" })).toBeVisible();
+});
+
+test("renders a separate configured page for every direct company URL", async ({ page }) => {
+  await page.route("**/api/v1/auth/me", (route) =>
+    route.fulfill({ status: 401, contentType: "application/json", body: '{"message":"Unauthorized"}' })
+  );
+  await page.route("**/api/v1/auth/refresh", (route) =>
+    route.fulfill({ status: 401, contentType: "application/json", body: '{"message":"Unauthorized"}' })
+  );
+
+  for (const [name, slug] of [
+    ["Reliance Retail", "reliance-retail"],
+    ["ICICI Bank", "icici-bank"],
+    ["Blinkit", "blinkit"],
+    ["Xpressbees", "xpressbees"]
+  ]) {
+    await page.goto(`/login/${slug}`);
+    await expect(page).toHaveTitle(`${name} employee sign-in | ERP workspace`);
+    await expect(page.locator("main.branded-login")).toHaveAttribute("data-company", slug);
+    await expect(page.getByRole("heading", { name: `Sign in to ${name}` })).toBeVisible();
+  }
+});
+
+test("keeps branded login usable at a narrow mobile width", async ({ page }) => {
+  await page.route("**/api/v1/auth/me", (route) =>
+    route.fulfill({ status: 401, contentType: "application/json", body: '{"message":"Unauthorized"}' })
+  );
+  await page.route("**/api/v1/auth/refresh", (route) =>
+    route.fulfill({ status: 401, contentType: "application/json", body: '{"message":"Unauthorized"}' })
+  );
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/login/xpressbees");
+
+  await expect(page.getByRole("heading", { name: "Sign in to Xpressbees" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Sign in" })).toBeVisible();
+  const bodyWidth = await page.locator("body").evaluate((element) => element.scrollWidth);
+  expect(bodyWidth).toBeLessThanOrEqual(390);
+});
+
 test("signs in and loads live workspace summary", async ({ page }) => {
   await page.route("**/api/v1/auth/me", (route) =>
     route.fulfill({ status: 401, contentType: "application/json", body: '{"message":"Unauthorized"}' })
@@ -7,8 +70,9 @@ test("signs in and loads live workspace summary", async ({ page }) => {
   await page.route("**/api/v1/auth/refresh", (route) =>
     route.fulfill({ status: 401, contentType: "application/json", body: '{"message":"Unauthorized"}' })
   );
-  await page.route("**/api/v1/auth/login", (route) =>
-    route.fulfill({
+  await page.route("**/api/v1/auth/login", (route) => {
+    expect(route.request().postDataJSON()).toMatchObject({ companySlug: "reliance-retail" });
+    return route.fulfill({
       status: 201,
       contentType: "application/json",
       body: JSON.stringify({
@@ -17,11 +81,15 @@ test("signs in and loads live workspace summary", async ({ page }) => {
           id: "user-1",
           email: "admin@example.test",
           displayName: "Test User",
-          mustChangePassword: false
+          mustChangePassword: false,
+          companyId: "company-1",
+          companySlug: "reliance-retail",
+          companyName: "Example Company",
+          roles: [{ name: "Employee", companyId: "company-1", companyName: "Example Company" }]
         }
       })
     })
-  );
+  });
   await page.route("**/api/v1/dashboard/summary", (route) =>
     route.fulfill({
       status: 200,
@@ -35,7 +103,7 @@ test("signs in and loads live workspace summary", async ({ page }) => {
     })
   );
 
-  await page.goto("/login");
+  await page.goto("/login/reliance-retail");
   await page.getByLabel("Work email").fill("admin@example.test");
   await page.getByRole("textbox", { name: "Password" }).fill("long-and-strong-password");
   await page.getByRole("button", { name: "Sign in" }).click();
@@ -63,7 +131,11 @@ test("clears the authenticated session when refresh fails", async ({ page }) => 
           id: "user-1",
           email: "admin@example.test",
           displayName: "Test User",
-          mustChangePassword: false
+          mustChangePassword: false,
+          companyId: "company-1",
+          companySlug: "reliance-retail",
+          companyName: "Example Company",
+          roles: [{ name: "Employee", companyId: "company-1", companyName: "Example Company" }]
         }
       })
     })
@@ -72,13 +144,13 @@ test("clears the authenticated session when refresh fails", async ({ page }) => 
     route.fulfill({ status: 401, contentType: "application/json", body: '{"message":"Unauthorized"}' })
   );
 
-  await page.goto("/login");
+  await page.goto("/login/reliance-retail");
   await page.getByLabel("Work email").fill("admin@example.test");
   await page.getByRole("textbox", { name: "Password" }).fill("long-and-strong-password");
   await page.getByRole("button", { name: "Sign in" }).click();
 
   await expect(page).toHaveURL(/\/login$/);
-  await expect(page.getByRole("heading", { name: "Sign in to your account" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Choose your company" })).toBeVisible();
 });
 
 test("requests password recovery without exposing account lookup results", async ({ page }) => {
@@ -96,8 +168,8 @@ test("requests password recovery without exposing account lookup results", async
     })
   );
 
-  await page.goto("/login");
-  await page.getByRole("link", { name: "Reset your password" }).click();
+  await page.goto("/login/reliance-retail");
+  await page.getByRole("link", { name: "Forgot password?" }).click();
   await page.getByLabel("Work email").fill("admin@example.test");
   await page.getByRole("button", { name: "Send reset link" }).click();
 

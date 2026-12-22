@@ -18,13 +18,35 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
   }
 
   async validate(payload: AccessClaims): Promise<AccessClaims> {
-    const user = await this.prisma.user.findUnique({
-      where: { id: payload.sub },
-      select: { id: true, isActive: true, mustChangePassword: true }
-    });
-    if (!user?.isActive) {
+    if (!payload.companyId) {
       throw new UnauthorizedException("Session is no longer valid");
     }
-    return { sub: user.id, mustChangePassword: user.mustChangePassword };
+
+    const [user, company, memberships] = await Promise.all([
+      this.prisma.user.findUnique({
+        where: { id: payload.sub },
+        select: { id: true, isActive: true, mustChangePassword: true }
+      }),
+      this.prisma.company.findUnique({
+        where: { id: payload.companyId },
+        select: { id: true, isActive: true }
+      }),
+      this.prisma.userRole.findMany({
+        where: { userId: payload.sub, companyId: payload.companyId },
+        select: { role: { select: { companyId: true } } }
+      })
+    ]);
+    const isMember = memberships.some(
+      ({ role }) => role.companyId === null || role.companyId === payload.companyId
+    );
+    if (!user?.isActive || !company?.isActive || !isMember) {
+      throw new UnauthorizedException("Session is no longer valid");
+    }
+
+    return {
+      sub: user.id,
+      companyId: company.id,
+      mustChangePassword: user.mustChangePassword
+    };
   }
 }

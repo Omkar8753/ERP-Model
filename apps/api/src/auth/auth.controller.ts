@@ -30,16 +30,16 @@ export class AuthController {
 
   @Post("login")
   @Throttle({ default: { limit: 5, ttl: 60_000 } })
-  @ApiOperation({ summary: "Start a session with email and password" })
+  @ApiOperation({ summary: "Start a tenant-scoped session with company slug, email, and password" })
   async login(
     @Body() dto: LoginDto,
     @Res({ passthrough: true }) response: Response
   ) {
-    const result = await this.auth.login(dto.email, dto.password, dto.rememberMe);
+    const result = await this.auth.login(dto.email, dto.password, dto.companySlug, dto.rememberMe);
     this.setCookies(response, result.tokens);
     return {
       mustChangePassword: result.mustChangePassword,
-      user: await this.auth.currentUser(result.userId)
+      user: await this.auth.currentUser(result.userId, result.companyId)
     };
   }
 
@@ -75,7 +75,7 @@ export class AuthController {
   @Get("me")
   @UseGuards(JwtAuthGuard)
   async me(@Req() request: AuthenticatedRequest) {
-    return this.auth.currentUser(request.user.sub);
+    return this.auth.currentUser(request.user.sub, request.user.companyId);
   }
 
   @Post("change-password")
@@ -85,7 +85,11 @@ export class AuthController {
     @Body() dto: ChangePasswordDto,
     @Res({ passthrough: true }) response: Response
   ) {
-    const tokens = await this.auth.changePassword(request.user.sub, dto.newPassword);
+    const tokens = await this.auth.changePassword(
+      request.user.sub,
+      request.user.companyId,
+      dto.newPassword
+    );
     this.setCookies(response, tokens);
     return { authenticated: true, mustChangePassword: false };
   }

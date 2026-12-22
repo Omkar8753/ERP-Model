@@ -34,9 +34,15 @@ describe("AuthService", () => {
     lockedUntil: null
   };
   const prisma = {
+    company: {
+      findUnique: jest.fn()
+    },
     user: {
       findUnique: jest.fn(),
       update: jest.fn()
+    },
+    userRole: {
+      findMany: jest.fn()
     },
     passwordResetToken: {
       findUnique: jest.fn(),
@@ -73,7 +79,16 @@ describe("AuthService", () => {
       config as unknown as ConfigService,
       mail as unknown as MailService
     );
+    prisma.company.findUnique.mockResolvedValue({
+      id: "company-1",
+      slug: "company-one",
+      name: "Company One",
+      isActive: true
+    });
     prisma.user.findUnique.mockResolvedValue(user);
+    prisma.userRole.findMany.mockResolvedValue([
+      { role: { companyId: "company-1" } }
+    ]);
     prisma.user.update.mockResolvedValue({ failedLoginAttempts: 0 });
     jwt.signAsync.mockResolvedValueOnce("access-token").mockResolvedValueOnce("refresh-token");
     prisma.refreshToken.create.mockResolvedValue({});
@@ -90,18 +105,27 @@ describe("AuthService", () => {
   it("normalizes the login email and issues a persisted refresh session", async () => {
     (compare as jest.Mock).mockResolvedValue(true);
 
-    const result = await service.login(" ADMIN@example.test ", "a-strong-password", true);
+    const result = await service.login(" ADMIN@example.test ", "a-strong-password", "company-one", true);
 
     expect(prisma.user.findUnique).toHaveBeenCalledWith({
       where: { email: "admin@example.test" }
     });
+    expect(prisma.company.findUnique).toHaveBeenCalledWith({
+      where: { slug: "company-one" },
+      select: { id: true, isActive: true }
+    });
+    expect(prisma.userRole.findMany).toHaveBeenCalledWith({
+      where: { userId: user.id, companyId: "company-1" },
+      select: { role: { select: { companyId: true } } }
+    });
     expect(result.userId).toBe(user.id);
+    expect(result.companyId).toBe("company-1");
     expect(result.mustChangePassword).toBe(true);
     expect(result.tokens.accessToken).toBe("access-token");
     expect(result.tokens.accessMaxAge).toBe(15 * 60 * 1000);
     expect(jwt.signAsync).toHaveBeenNthCalledWith(
       1,
-      { sub: user.id },
+      { sub: user.id, companyId: "company-1" },
       expect.objectContaining({ expiresIn: 15 * 60 })
     );
     expect(prisma.refreshToken.create).toHaveBeenCalledWith(
@@ -118,7 +142,7 @@ describe("AuthService", () => {
       .mockResolvedValueOnce({});
 
     await expect(
-      service.login(user.email, "incorrect-password", false)
+      service.login(user.email, "incorrect-password", "company-one", false)
     ).rejects.toBeInstanceOf(UnauthorizedException);
 
     expect(prisma.user.update).toHaveBeenLastCalledWith(
@@ -127,6 +151,18 @@ describe("AuthService", () => {
         data: { lockedUntil: expect.any(Date) }
       })
     );
+  });
+
+  it("rejects credentials without an explicit active-company membership", async () => {
+    (compare as jest.Mock).mockResolvedValue(true);
+    prisma.userRole.findMany.mockResolvedValue([]);
+
+    await expect(service.login(user.email, "a-strong-password", "company-one", false)).rejects.toBeInstanceOf(
+      UnauthorizedException
+    );
+
+    expect(jwt.signAsync).not.toHaveBeenCalled();
+    expect(prisma.refreshToken.create).not.toHaveBeenCalled();
   });
 
   it("emails a single-use token hash instead of returning the reset secret", async () => {

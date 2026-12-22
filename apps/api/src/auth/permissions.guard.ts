@@ -1,5 +1,4 @@
 import {
-  BadRequestException,
   CanActivate,
   ExecutionContext,
   ForbiddenException,
@@ -10,7 +9,6 @@ import { Reflector } from "@nestjs/core";
 import { PrismaService } from "../prisma/prisma.service";
 import { AuthenticatedRequest } from "./auth.types";
 import { REQUIRED_PERMISSIONS } from "./permissions.decorator";
-import { isUUID } from "class-validator";
 
 @Injectable()
 export class PermissionsGuard implements CanActivate {
@@ -30,23 +28,15 @@ export class PermissionsGuard implements CanActivate {
     if (!request.user?.sub) {
       throw new UnauthorizedException();
     }
-    const companyIdHeader = request.headers["x-company-id"];
-    if (Array.isArray(companyIdHeader)) {
-      throw new BadRequestException("Provide one company context");
-    }
-    const companyId = companyIdHeader;
-    if (companyId && !isUUID(companyId)) {
-      throw new BadRequestException("Company context must be a UUID");
-    }
+    const companyId = request.user.companyId;
+    if (!companyId) throw new UnauthorizedException("A verified company session is required");
 
     const assignments = await this.prisma.userRole.findMany({
-      where: {
-        userId: request.user.sub,
-        OR: companyId ? [{ companyId }, { companyId: null }] : [{ companyId: null }]
-      },
+      where: { userId: request.user.sub, companyId },
       select: {
         role: {
           select: {
+            companyId: true,
             rolePermissions: {
               select: { permission: { select: { key: true } } }
             }
@@ -56,7 +46,9 @@ export class PermissionsGuard implements CanActivate {
     });
     const granted = new Set(
       assignments.flatMap((assignment) =>
-        assignment.role.rolePermissions.map((entry) => entry.permission.key)
+        assignment.role.companyId === null || assignment.role.companyId === companyId
+          ? assignment.role.rolePermissions.map((entry) => entry.permission.key)
+          : []
       )
     );
     if (!required.every((permission) => granted.has(permission))) {

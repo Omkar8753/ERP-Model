@@ -43,6 +43,16 @@ const permissionKeys = [
   "audit.export"
 ];
 
+function slugifyCompanyName(name: string): string {
+  const slug = name
+    .normalize("NFKD")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+  if (!slug) throw new Error("SEED_COMPANY_NAME must contain letters or numbers.");
+  return slug;
+}
+
 async function seed(): Promise<void> {
   if (process.env.NODE_ENV !== "development") {
     throw new Error("The development seed is disabled unless NODE_ENV=development.");
@@ -63,9 +73,16 @@ async function seed(): Promise<void> {
 
   const passwordHash = await hash(password, 12);
   await prisma.$transaction(async (transaction) => {
-    const company = await transaction.company.create({ data: { name: companyName } });
+    const company = await transaction.company.create({
+      data: { name: companyName, slug: slugifyCompanyName(companyName) }
+    });
     const role = await transaction.role.create({
-      data: { name: "Super Admin", description: "Development super administrator", isSystem: true }
+      data: {
+        companyId: company.id,
+        name: "Super Admin",
+        description: "Development company administrator",
+        isSystem: true
+      }
     });
     const permissions = await Promise.all(
       permissionKeys.map((key) =>
@@ -88,7 +105,7 @@ async function seed(): Promise<void> {
       }
     });
     await transaction.userRole.create({
-      data: { userId: user.id, roleId: role.id }
+      data: { userId: user.id, roleId: role.id, companyId: company.id }
     });
     await transaction.auditLog.create({
       data: {

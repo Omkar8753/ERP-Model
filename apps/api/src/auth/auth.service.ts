@@ -14,6 +14,7 @@ import { TokenPair } from "./auth.types";
 
 interface RefreshClaims {
   sub: string;
+  companyId: string;
   jti: string;
   rememberMe?: boolean;
 }
@@ -50,11 +51,31 @@ export class AuthService {
   async login(
     emailInput: string,
     password: string,
+    companySlug: string,
     rememberMe: boolean
-  ): Promise<{ userId: string; tokens: TokenPair; mustChangePassword: boolean }> {
+  ): Promise<{ userId: string; companyId: string; tokens: TokenPair; mustChangePassword: boolean }> {
     const email = emailInput.trim().toLowerCase();
+    const company = await this.prisma.company.findUnique({
+      where: { slug: companySlug },
+      select: { id: true, isActive: true }
+    });
+    if (!company?.isActive) {
+      throw new UnauthorizedException("Invalid email or password");
+    }
+
     const user = await this.prisma.user.findUnique({ where: { email } });
     if (!user || !user.isActive) {
+      throw new UnauthorizedException("Invalid email or password");
+    }
+
+    const memberships = await this.prisma.userRole.findMany({
+      where: { userId: user.id, companyId: company.id },
+      select: { role: { select: { companyId: true } } }
+    });
+    const isMember = memberships.some(
+      ({ role }) => role.companyId === null || role.companyId === company.id
+    );
+    if (!isMember) {
       throw new UnauthorizedException("Invalid email or password");
     }
 
@@ -82,7 +103,8 @@ export class AuthService {
     });
     return {
       userId: user.id,
-      tokens: await this.issueTokens(user.id, rememberMe),
+      companyId: company.id,
+      tokens: await this.issueTokens(user.id, company.id, rememberMe),
       mustChangePassword: user.mustChangePassword
     };
   }
@@ -107,13 +129,22 @@ export class AuthService {
       !existing ||
       existing.userId !== claims.sub ||
       existing.id !== claims.jti ||
+      !claims.companyId ||
       existing.expiresAt <= new Date() ||
       !existing.user.isActive
     ) {
       throw new UnauthorizedException("Refresh session is invalid or expired");
     }
 
-    const pair = await this.createTokenPair(existing.userId, claims.rememberMe === true);
+    if (!(await this.hasActiveMembership(existing.userId, claims.companyId))) {
+      throw new UnauthorizedException("Refresh session is invalid or expired");
+    }
+
+    const pair = await this.createTokenPair(
+      existing.userId,
+      claims.companyId,
+      claims.rememberMe === true
+    );
     await this.prisma.$transaction(async (transaction) => {
       const removed = await transaction.refreshToken.deleteMany({
         where: { id: existing.id, tokenHash }
@@ -138,44 +169,63 @@ export class AuthService {
     await this.prisma.refreshToken.deleteMany({ where: { tokenHash: this.digest(rawToken) } });
   }
 
-  async currentUser(userId: string): Promise<{
+  async currentUser(userId: string, companyId: string): Promise<{
     id: string;
     email: string;
     displayName: string;
     mustChangePassword: boolean;
+    companyId: string;
+    companySlug: string;
+    companyName: string;
     roles: Array<{ name: string; companyId: string | null; companyName: string | null }>;
   }> {
-    const user = await this.prisma.user.findUnique({
+    const [user, company] = await Promise.all([
+      this.prisma.user.findUnique({
       where: { id: userId },
       select: {
         id: true,
         email: true,
         displayName: true,
         mustChangePassword: true,
+        isActive: true,
         userRoles: {
+          where: { companyId },
           select: {
             companyId: true,
-            role: { select: { name: true } },
-            company: { select: { name: true } }
+            role: { select: { name: true, companyId: true } }
           }
         }
       }
-    });
-    if (!user) throw new UnauthorizedException("Session is no longer valid");
+      }),
+      this.prisma.company.findUnique({
+        where: { id: companyId },
+        select: { id: true, slug: true, name: true, isActive: true }
+      })
+    ]);
+    const memberships = user?.userRoles.filter(
+      ({ role }) => role.companyId === null || role.companyId === companyId
+    ) ?? [];
+    if (!user?.isActive || !company?.isActive || memberships.length === 0) {
+      throw new UnauthorizedException("Session is no longer valid");
+    }
+
     return {
       id: user.id,
       email: user.email,
       displayName: user.displayName,
       mustChangePassword: user.mustChangePassword,
-      roles: user.userRoles.map((assignment) => ({
+      companyId: company.id,
+      companySlug: company.slug,
+      companyName: company.name,
+      roles: memberships.map((assignment) => ({
         name: assignment.role.name,
-        companyId: assignment.companyId,
-        companyName: assignment.company?.name ?? null
+        companyId,
+        companyName: company.name
       }))
     };
   }
 
-  async changePassword(userId: string, newPassword: string): Promise<TokenPair> {
+  async changePassword(userId: string, companyId: string, newPassword: string): Promise<TokenPair> {
     const passwordHash = await hash(newPassword, 12);
     await this.prisma.$transaction(async (transaction) => {
       await transaction.user.update({
@@ -184,7 +234,7 @@ export class AuthService {
       });
       await transaction.refreshToken.deleteMany({ where: { userId } });
     });
-    return this.issueTokens(userId, false);
+    return this.issueTokens(userId, companyId, false);
   }
 
   async requestPasswordReset(emailInput: string): Promise<{ accepted: true }> {
@@ -265,8 +315,8 @@ export class AuthService {
     return { accepted: true };
   }
 
-  private async issueTokens(userId: string, rememberMe: boolean): Promise<TokenPair> {
-    const pair = await this.createTokenPair(userId, rememberMe);
+  private async issueTokens(userId: string, companyId: string, rememberMe: boolean): Promise<TokenPair> {
+    const pair = await this.createTokenPair(userId, companyId, rememberMe);
     await this.prisma.refreshToken.create({
       data: {
         id: pair.refreshId,
@@ -280,6 +330,7 @@ export class AuthService {
 
   private async createTokenPair(
     userId: string,
+    companyId: string,
     rememberMe: boolean
   ): Promise<TokenPair & { refreshId: string }> {
     const refreshId = randomUUID();
@@ -287,14 +338,14 @@ export class AuthService {
     const accessTtl = this.config.getOrThrow<string>("JWT_ACCESS_TTL").trim();
     const accessMaxAge = getDurationMilliseconds(accessTtl);
     const accessToken = await this.jwt.signAsync(
-      { sub: userId },
+      { sub: userId, companyId },
       {
         secret: this.config.getOrThrow<string>("JWT_ACCESS_SECRET"),
         expiresIn: accessMaxAge / 1000
       }
     );
     const refreshToken = await this.jwt.signAsync(
-      { sub: userId, jti: refreshId, rememberMe },
+      { sub: userId, companyId, jti: refreshId, rememberMe },
       {
         secret: this.config.getOrThrow<string>("JWT_REFRESH_SECRET"),
         expiresIn: rememberMe ? "7d" : "12h"
@@ -311,5 +362,22 @@ export class AuthService {
 
   private digest(token: string): string {
     return createHash("sha256").update(token).digest("hex");
+  }
+
+  private async hasActiveMembership(userId: string, companyId: string): Promise<boolean> {
+    const [company, memberships] = await Promise.all([
+      this.prisma.company.findUnique({
+        where: { id: companyId },
+        select: { isActive: true }
+      }),
+      this.prisma.userRole.findMany({
+        where: { userId, companyId },
+        select: { role: { select: { companyId: true } } }
+      })
+    ]);
+    return Boolean(
+      company?.isActive &&
+        memberships.some(({ role }) => role.companyId === null || role.companyId === companyId)
+    );
   }
 }

@@ -21,6 +21,7 @@ export function CompanyBrandLoginPage() {
   if (!company) return <Navigate to="/login" replace />;
 
   const isIciciBank = company.slug === "icici-bank";
+  const isBlinkit = company.slug === "blinkit";
   const CompanyIcon = company.icon;
   const themeStyle = {
     "--company-primary": company.theme.primary,
@@ -41,6 +42,12 @@ export function CompanyBrandLoginPage() {
               src="/brands/icici-bank-brand-mark.png"
               alt="ICICI Bank logo"
             />
+          ) : isBlinkit ? (
+            <img
+              className="branded-login__brand-logo branded-login__brand-logo--blinkit"
+              src="/brands/blinkit-logo.png"
+              alt="Blinkit logo"
+            />
           ) : (
             <span className="branded-login__brand-mark" aria-hidden="true">{company.initials}</span>
           )}
@@ -56,23 +63,36 @@ export function CompanyBrandLoginPage() {
         <div className="branded-login__hero-copy">
           <p className="branded-login__eyebrow">{company.eyebrow}</p>
           <h1>{company.headline}</h1>
-          <p>{company.description}</p>
+          {company.description && <p>{company.description}</p>}
         </div>
 
-        <div className="branded-login__art" aria-hidden="true">
-          <span className="branded-login__art-orbit branded-login__art-orbit--outer" />
-          <span className="branded-login__art-orbit branded-login__art-orbit--inner" />
-          <span className="branded-login__art-line branded-login__art-line--one" />
-          <span className="branded-login__art-line branded-login__art-line--two" />
-          <span className="branded-login__art-tile branded-login__art-tile--icon">
-            <CompanyIcon size={30} strokeWidth={1.45} />
-          </span>
-          <span className="branded-login__art-tile branded-login__art-tile--label">
-            <span className="branded-login__art-dot" />
-            <span>{company.workspaceHint}</span>
-          </span>
-          <span className="branded-login__art-spark branded-login__art-spark--one" />
-          <span className="branded-login__art-spark branded-login__art-spark--two" />
+        <div
+          className={`branded-login__art${isBlinkit ? " branded-login__art--image" : ""}`}
+          aria-hidden={!isBlinkit}
+        >
+          {isBlinkit ? (
+            <img
+              className="branded-login__hero-artwork"
+              src="/brands/blinkit-main.jpg"
+              alt="Blinkit wordmark with shopping bags and shelves"
+            />
+          ) : (
+            <>
+              <span className="branded-login__art-orbit branded-login__art-orbit--outer" />
+              <span className="branded-login__art-orbit branded-login__art-orbit--inner" />
+              <span className="branded-login__art-line branded-login__art-line--one" />
+              <span className="branded-login__art-line branded-login__art-line--two" />
+              <span className="branded-login__art-tile branded-login__art-tile--icon">
+                <CompanyIcon size={30} strokeWidth={1.45} />
+              </span>
+              <span className="branded-login__art-tile branded-login__art-tile--label">
+                <span className="branded-login__art-dot" />
+                <span>{company.workspaceHint}</span>
+              </span>
+              <span className="branded-login__art-spark branded-login__art-spark--one" />
+              <span className="branded-login__art-spark branded-login__art-spark--two" />
+            </>
+          )}
         </div>
 
         <p className="branded-login__hero-footnote">

@@ -56,7 +56,7 @@ export const companyLoginLinks = [
     tone: "bg-lime-50 text-lime-700 dark:bg-lime-500/10 dark:text-lime-300",
     eyebrow: "Quick-commerce teams",
     headline: "Ready when the shift starts.",
-    description: "Bring store, delivery, and support work into one place.",
+    description: "",
     workspaceHint: "Hubs · fulfilment · support",
     theme: { primary: "#496554", ink: "#182b22", accent: "#b8d47a", surface: "#f5f8f4", soft: "#e7eee5" }
   },

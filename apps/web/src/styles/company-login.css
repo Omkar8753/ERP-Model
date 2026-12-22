@@ -414,16 +414,6 @@
   border-radius: 18px 18px 27px 18px;
 }
 
-.branded-login[data-company="blinkit"] .branded-login__art-tile--icon {
-  border-radius: 50%;
-  transform: rotate(0);
-}
-
-.branded-login[data-company="blinkit"] .branded-login__art-line {
-  height: 2px;
-  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--company-accent), transparent 10%), transparent);
-}
-
 .branded-login[data-company="xpressbees"] .branded-login__art-orbit {
   width: 320px;
   height: 135px;
@@ -943,10 +933,178 @@
   filter: none;
 }
 
+/* Blinkit palette and artwork are scoped to this company login only. */
+.branded-login[data-company="blinkit"] {
+  --company-primary: #0c831f !important;
+  --company-ink: #0c170e !important;
+  --company-accent: #ffd34e !important;
+  --company-surface: #fbfcf8 !important;
+  --company-soft: #e9f4e8 !important;
+  --picker-accent: #0c831f;
+  color: #111711;
+}
+
+.branded-login[data-company="blinkit"] .branded-login__brand-mark {
+  border-color: rgba(255, 211, 78, 0.42);
+  background: #0c170e;
+  color: #ffd34e;
+}
+
+.branded-login[data-company="blinkit"] .branded-login__brand-logo--blinkit {
+  display: block;
+  width: 42px;
+  height: 42px;
+  flex: 0 0 42px;
+  border: 0;
+  border-radius: 50%;
+  box-shadow: none;
+  object-fit: cover;
+  object-position: center;
+}
+
+.branded-login[data-company="blinkit"] .branded-login__field input {
+  border-color: #cbdcc9;
+}
+
+.branded-login[data-company="blinkit"] .branded-login__back,
+.branded-login[data-company="blinkit"] .branded-login__forgot {
+  color: #0c831f;
+}
+
+.branded-login[data-company="blinkit"] .branded-login__back:hover,
+.branded-login[data-company="blinkit"] .branded-login__forgot:hover {
+  color: #073b1a;
+}
+
+.branded-login[data-company="blinkit"] .branded-login__art--image {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  width: auto;
+  max-width: none;
+  height: auto;
+  margin: 0;
+  overflow: hidden;
+}
+
+.branded-login[data-company="blinkit"] .branded-login__hero-artwork {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center center;
+}
+
+.branded-login[data-company="blinkit"] .branded-login__hero::before {
+  z-index: 1;
+  background:
+    linear-gradient(
+      180deg,
+      rgba(4, 16, 8, 0.54) 0%,
+      rgba(4, 16, 8, 0.34) 36%,
+      rgba(4, 16, 8, 0.08) 62%,
+      rgba(4, 16, 8, 0.5) 100%
+    ),
+    linear-gradient(90deg, rgba(4, 16, 8, 0.16), transparent 76%);
+}
+
+.branded-login[data-company="blinkit"] .branded-login__brand,
+.branded-login[data-company="blinkit"] .branded-login__hero-copy,
+.branded-login[data-company="blinkit"] .branded-login__hero-footnote {
+  position: relative;
+  z-index: 2;
+}
+
+.branded-login[data-company="blinkit"] .branded-login__hero-copy h1,
+.branded-login[data-company="blinkit"] .branded-login__hero-copy > p:last-child {
+  text-shadow: 0 2px 18px rgba(0, 0, 0, 0.42);
+}
+
+.branded-login[data-company="blinkit"] .branded-login__eyebrow {
+  color: #fff;
+}
+
+@media (min-width: 681px) {
+  .branded-login[data-company="blinkit"] .branded-login__hero-copy {
+    margin-top: calc(clamp(72px, 11vh, 126px) + 32px + 1in);
+  }
+}
+
+.branded-login[data-company="blinkit"] .branded-login__submit {
+  background: linear-gradient(135deg, #073b1a, #0c831f);
+  box-shadow: 0 9px 20px rgba(12, 131, 31, 0.22), inset 0 0 0 1px rgba(255, 211, 78, 0.22);
+}
+
+.branded-login[data-company="blinkit"] .branded-login__submit:hover:not(:disabled) {
+  background: linear-gradient(135deg, #0c831f, #18a334);
+  filter: none;
+}
+
+.branded-login[data-company="blinkit"] .branded-login__privacy-dot {
+  background: #0c831f;
+  box-shadow: 0 0 0 3px rgba(255, 211, 78, 0.28);
+}
+
+@media (min-width: 681px) {
+  .branded-login[data-company="blinkit"] .branded-login__hero-footnote {
+    margin-top: auto;
+  }
+}
+
 @media (max-width: 680px) {
   .branded-login[data-company="icici-bank"] .branded-login__brand-logo {
     width: 36px;
     height: 36px;
     flex-basis: 36px;
+  }
+}
+
+@media (max-width: 680px) {
+  .branded-login[data-company="blinkit"] .branded-login__hero-copy {
+    margin-top: calc(62px + 1in);
+  }
+
+  .branded-login[data-company="blinkit"] .branded-login__brand-logo--blinkit {
+    width: 36px;
+    height: 36px;
+    flex-basis: 36px;
+  }
+
+  .branded-login[data-company="blinkit"] .branded-login__art--image {
+    position: relative;
+    inset: auto;
+    display: block;
+    width: 100%;
+    max-width: none;
+    height: auto;
+    min-height: 0;
+    margin: 18px 0;
+    overflow: visible;
+  transform: none;
+  }
+
+  .branded-login[data-company="blinkit"] .branded-login__hero-artwork {
+    position: static;
+    width: 100%;
+    height: auto;
+    max-width: 100%;
+    max-height: none;
+    object-fit: contain;
+    object-position: center center;
+  }
+
+  .branded-login[data-company="blinkit"] .branded-login__hero {
+    min-height: 0;
+  }
+
+  .branded-login[data-company="blinkit"] .branded-login__panel {
+    min-height: calc(100vh - 220px);
+    min-height: calc(100svh - 220px);
+  }
+
+  .branded-login[data-company="blinkit"] .branded-login__form-wrap {
+    padding: 34px 0;
   }
 }

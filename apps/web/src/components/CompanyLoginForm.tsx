@@ -17,6 +17,7 @@ const loginSchema = z.object({
 type LoginValues = z.infer<typeof loginSchema>;
 
 export function CompanyLoginForm({ company }: { company: CompanyLoginLink }) {
+  const isIciciBank = company.slug === "icici-bank";
   const [showPassword, setShowPassword] = useState(false);
   const [serverError, setServerError] = useState("");
   const setUser = useAuthStore((state) => state.setUser);
@@ -49,7 +50,9 @@ export function CompanyLoginForm({ company }: { company: CompanyLoginLink }) {
 
   return (
     <>
-      <p className="branded-login__form-eyebrow">Welcome back</p>
+      <p className="branded-login__form-eyebrow">
+        {isIciciBank ? "Welcome to your workspace" : "Welcome back"}
+      </p>
       <h2 className="branded-login__form-title">Sign in to {company.name}</h2>
       <p className="branded-login__form-description">
         Use the work email and password registered for this employee workspace.
@@ -114,7 +117,9 @@ export function CompanyLoginForm({ company }: { company: CompanyLoginLink }) {
 
       <p className="branded-login__privacy">
         <span className="branded-login__privacy-dot" aria-hidden="true" />
-        Your password is verified by the ERP authentication service.
+        {isIciciBank
+          ? "Sign in with your company credentials to continue."
+          : "Your password is verified by the ERP authentication service."}
       </p>
     </>
   );

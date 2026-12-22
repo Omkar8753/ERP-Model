@@ -20,6 +20,7 @@ export function CompanyBrandLoginPage() {
 
   if (!company) return <Navigate to="/login" replace />;
 
+  const isIciciBank = company.slug === "icici-bank";
   const CompanyIcon = company.icon;
   const themeStyle = {
     "--company-primary": company.theme.primary,
@@ -34,10 +35,20 @@ export function CompanyBrandLoginPage() {
       <section className="branded-login__hero" aria-label={`${company.name} employee workspace`}>
         <div className="branded-login__hero-noise" aria-hidden="true" />
         <header className="branded-login__brand">
-          <span className="branded-login__brand-mark" aria-hidden="true">{company.initials}</span>
+          {company.slug === "icici-bank" ? (
+            <img
+              className="branded-login__brand-logo"
+              src="/brands/icici-bank-brand-mark.png"
+              alt="ICICI Bank logo"
+            />
+          ) : (
+            <span className="branded-login__brand-mark" aria-hidden="true">{company.initials}</span>
+          )}
           <span className="branded-login__brand-copy">
             <strong>{company.name}</strong>
-            <small>{company.category} · Employee workspace</small>
+            <small>
+              {isIciciBank ? "ICICI Bank Employee Portal" : `${company.category} · Employee workspace`}
+            </small>
           </span>
           <span className="branded-login__demo-label">ERP portal</span>
         </header>
@@ -66,7 +77,7 @@ export function CompanyBrandLoginPage() {
 
         <p className="branded-login__hero-footnote">
           <ShieldCheck size={15} aria-hidden="true" />
-          Access is limited to verified company members.
+          {isIciciBank ? "For authorized employees only." : "Access is limited to verified company members."}
         </p>
       </section>
 
@@ -85,13 +96,21 @@ export function CompanyBrandLoginPage() {
           <CompanyLoginForm company={company} />
           <div className="branded-login__help">
             <span className="branded-login__help-icon" aria-hidden="true">?</span>
-            <span>Need access? Contact your company administrator.</span>
+            <span>
+              {isIciciBank
+                ? "Having trouble signing in? Contact your IT support team."
+                : "Need access? Contact your company administrator."}
+            </span>
             <ArrowUpRight size={15} aria-hidden="true" />
           </div>
         </div>
         <footer className="branded-login__footer">
           <span>ERP employee access</span>
-          <span>Private · Protected · Company-scoped</span>
+          <span>
+            {isIciciBank
+              ? "Secure sign-in · Employee access · Work account required"
+              : "Private · Protected · Company-scoped"}
+          </span>
         </footer>
       </section>
     </main>

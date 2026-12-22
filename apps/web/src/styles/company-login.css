@@ -414,20 +414,6 @@
   border-radius: 18px 18px 27px 18px;
 }
 
-.branded-login[data-company="icici-bank"] .branded-login__art-orbit {
-  width: 198px;
-  height: 198px;
-  border-radius: 27%;
-  transform: translate(-50%, -50%) rotate(22deg);
-}
-
-.branded-login[data-company="icici-bank"] .branded-login__art-orbit--inner {
-  width: 135px;
-  height: 135px;
-  border-radius: 22%;
-  transform: translate(-50%, -50%) rotate(-18deg);
-}
-
 .branded-login[data-company="blinkit"] .branded-login__art-tile--icon {
   border-radius: 50%;
   transform: rotate(0);
@@ -859,5 +845,108 @@
   .branded-login__field input,
   .branded-login__submit {
     transition: none;
+  }
+}
+
+/* ICICI Bank theme: intentionally scoped so other company login pages are unchanged. */
+.branded-login[data-company="icici-bank"] {
+  --company-primary: #e35205 !important;
+  --company-ink: #1a1a1a !important;
+  --company-accent: #f58220 !important;
+  --company-surface: #ffffff !important;
+  --company-soft: #fff1e8 !important;
+  --picker-accent: #e35205;
+  color: #1a1a1a;
+}
+
+.branded-login[data-company="icici-bank"] .branded-login__brand-logo {
+  display: block;
+  width: 42px;
+  height: 42px;
+  flex: 0 0 42px;
+  object-fit: contain;
+  object-position: center;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.branded-login[data-company="icici-bank"] .branded-login__hero {
+  background-color: #9e1b1b;
+  background-image:
+    linear-gradient(
+      180deg,
+      rgba(200, 60, 0, 0.4) 0%,
+      rgba(20, 10, 5, 0.2) 50%,
+      rgba(10, 5, 0, 0.65) 100%
+    ),
+    url("/brands/ICICI%20login%20logo.png");
+  background-size: cover, cover;
+  background-position: center bottom, center bottom;
+  background-repeat: no-repeat, no-repeat;
+  color: #ffffff;
+}
+
+.branded-login[data-company="icici-bank"] .branded-login__hero::before {
+  background: none;
+}
+
+.branded-login[data-company="icici-bank"] .branded-login__hero-noise {
+  opacity: 0;
+}
+
+.branded-login[data-company="icici-bank"] .branded-login__art {
+  visibility: hidden;
+}
+
+.branded-login[data-company="icici-bank"] .branded-login__brand-copy small,
+.branded-login[data-company="icici-bank"] .branded-login__demo-label,
+.branded-login[data-company="icici-bank"] .branded-login__eyebrow,
+.branded-login[data-company="icici-bank"] .branded-login__hero-copy > p:last-child,
+.branded-login[data-company="icici-bank"] .branded-login__hero-footnote {
+  color: #ffffff;
+}
+
+.branded-login[data-company="icici-bank"] .branded-login__hero-copy > p:last-child {
+  display: none;
+}
+
+.branded-login[data-company="icici-bank"] .branded-login__back,
+.branded-login[data-company="icici-bank"] .branded-login__forgot,
+.branded-login[data-company="icici-bank"] .branded-login__remember {
+  color: #e35205;
+}
+
+.branded-login[data-company="icici-bank"] .branded-login__form-eyebrow {
+  color: #e35205;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+}
+
+.branded-login[data-company="icici-bank"] .branded-login__error,
+.branded-login[data-company="icici-bank"] .branded-login__field-error {
+  color: #e35205;
+}
+
+.branded-login[data-company="icici-bank"] .branded-login__error {
+  border-color: rgba(158, 27, 27, 0.2);
+}
+
+.branded-login[data-company="icici-bank"] .branded-login__submit {
+  background: linear-gradient(135deg, #e35205, #f58220);
+}
+
+.branded-login[data-company="icici-bank"] .branded-login__submit:hover:not(:disabled) {
+  background: #9e1b1b;
+  filter: none;
+}
+
+@media (max-width: 680px) {
+  .branded-login[data-company="icici-bank"] .branded-login__brand-logo {
+    width: 36px;
+    height: 36px;
+    flex-basis: 36px;
   }
 }

@@ -5,6 +5,13 @@ import { CompanyLoginForm } from "../components/CompanyLoginForm";
 import { getCompanyLoginLink } from "../data/company-login-links";
 import "../styles/company-login.css";
 
+const heroAssets = {
+  "icici-bank": "/brands/icici-bank-login-hero.png",
+  xpressbees: "/brands/xpressbees-login-hero.png",
+  blinkit: "/brands/blinkit-login-hero.png",
+  "reliance-retail": "/brands/reliance-retail-login-hero.png"
+} as const;
+
 export function CompanyBrandLoginPage() {
   const { companySlug } = useParams();
   const company = getCompanyLoginLink(companySlug);
@@ -21,8 +28,8 @@ export function CompanyBrandLoginPage() {
   if (!company) return <Navigate to="/login" replace />;
 
   const isIciciBank = company.slug === "icici-bank";
-  const isBlinkit = company.slug === "blinkit";
   const CompanyIcon = company.icon;
+  const heroAsset = heroAssets[company.slug];
   const themeStyle = {
     "--company-primary": company.theme.primary,
     "--company-ink": company.theme.ink,
@@ -36,21 +43,6 @@ export function CompanyBrandLoginPage() {
       <section className="branded-login__hero" aria-label={`${company.name} employee workspace`}>
         <div className="branded-login__hero-noise" aria-hidden="true" />
         <header className="branded-login__brand">
-          {company.slug === "icici-bank" ? (
-            <img
-              className="branded-login__brand-logo"
-              src="/brands/icici-bank-brand-mark.png"
-              alt="ICICI Bank logo"
-            />
-          ) : isBlinkit ? (
-            <img
-              className="branded-login__brand-logo branded-login__brand-logo--blinkit"
-              src="/brands/blinkit-logo.png"
-              alt="Blinkit logo"
-            />
-          ) : (
-            <span className="branded-login__brand-mark" aria-hidden="true">{company.initials}</span>
-          )}
           <span className="branded-login__brand-copy">
             <strong>{company.name}</strong>
             <small>
@@ -66,33 +58,12 @@ export function CompanyBrandLoginPage() {
           {company.description && <p>{company.description}</p>}
         </div>
 
-        <div
-          className={`branded-login__art${isBlinkit ? " branded-login__art--image" : ""}`}
-          aria-hidden={!isBlinkit}
-        >
-          {isBlinkit ? (
-            <img
-              className="branded-login__hero-artwork"
-              src="/brands/blinkit-main.jpg"
-              alt="Blinkit wordmark with shopping bags and shelves"
-            />
-          ) : (
-            <>
-              <span className="branded-login__art-orbit branded-login__art-orbit--outer" />
-              <span className="branded-login__art-orbit branded-login__art-orbit--inner" />
-              <span className="branded-login__art-line branded-login__art-line--one" />
-              <span className="branded-login__art-line branded-login__art-line--two" />
-              <span className="branded-login__art-tile branded-login__art-tile--icon">
-                <CompanyIcon size={30} strokeWidth={1.45} />
-              </span>
-              <span className="branded-login__art-tile branded-login__art-tile--label">
-                <span className="branded-login__art-dot" />
-                <span>{company.workspaceHint}</span>
-              </span>
-              <span className="branded-login__art-spark branded-login__art-spark--one" />
-              <span className="branded-login__art-spark branded-login__art-spark--two" />
-            </>
-          )}
+        <div className="branded-login__art branded-login__art--image">
+          <img
+            className="branded-login__hero-artwork"
+            src={heroAsset}
+            alt={`${company.name} login hero artwork`}
+          />
         </div>
 
         <p className="branded-login__hero-footnote">

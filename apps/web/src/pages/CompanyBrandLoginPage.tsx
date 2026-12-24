@@ -6,10 +6,10 @@ import { getCompanyLoginLink } from "../data/company-login-links";
 import "../styles/company-login.css";
 
 const heroAssets = {
-  "icici-bank": "/brands/icici-bank-login-hero.png",
-  xpressbees: "/brands/xpressbees-login-hero.png",
-  blinkit: "/brands/blinkit-login-hero.png",
-  "reliance-retail": "/brands/reliance-retail-login-hero.png"
+  "icici-bank": "/brands/ICICI-Bank-Hero-Section-Login-Page.png",
+  xpressbees: "/brands/Xpress-Bees-Hero-Section-Login-page.png",
+  blinkit: "/brands/Blinkit-Hero-Section-Login-Page.png",
+  "reliance-retail": "/brands/Reliance-Retail-Hero-Section-Login-Page.png"
 } as const;
 
 export function CompanyBrandLoginPage() {
@@ -28,6 +28,9 @@ export function CompanyBrandLoginPage() {
   if (!company) return <Navigate to="/login" replace />;
 
   const isIciciBank = company.slug === "icici-bank";
+  const isBlinkit = company.slug === "blinkit";
+  const isXpressBees = company.slug === "xpressbees";
+  const isRelianceRetail = company.slug === "reliance-retail";
   const CompanyIcon = company.icon;
   const heroAsset = heroAssets[company.slug];
   const themeStyle = {
@@ -35,7 +38,8 @@ export function CompanyBrandLoginPage() {
     "--company-ink": company.theme.ink,
     "--company-accent": company.theme.accent,
     "--company-surface": company.theme.surface,
-    "--company-soft": company.theme.soft
+    "--company-soft": company.theme.soft,
+    "--company-hero-image": `url("${heroAsset}")`
   } as CSSProperties;
 
   return (
@@ -43,11 +47,56 @@ export function CompanyBrandLoginPage() {
       <section className="branded-login__hero" aria-label={`${company.name} employee workspace`}>
         <div className="branded-login__hero-noise" aria-hidden="true" />
         <header className="branded-login__brand">
+          {isBlinkit && (
+            <img
+              className="branded-login__brand-logo branded-login__brand-logo--blinkit"
+              src="/brands/Blinkit-Logo.png"
+              alt="Blinkit"
+            />
+          )}
+          {isXpressBees && (
+            <img
+              className="branded-login__brand-logo branded-login__brand-logo--xpressbees"
+              src="/brands/Xpress-Bees-Logo.png"
+              alt="Xpressbees"
+            />
+          )}
+          {isIciciBank && (
+            <img
+              className="branded-login__brand-logo branded-login__brand-logo--icici"
+              src="/brands/ICICI-Logo.png"
+              alt="ICICI Bank"
+            />
+          )}
+          {company.slug === "reliance-retail" && (
+            <img
+              className="branded-login__brand-logo branded-login__brand-logo--reliance"
+              src="/brands/Reliance-Retail-Logo.png"
+              alt="Reliance Retail"
+            />
+          )}
           <span className="branded-login__brand-copy">
             <strong>{company.name}</strong>
-            <small>
+            <small
+              className={
+                isBlinkit
+                  ? "branded-login__brand-copy-small--blinkit"
+                  : isXpressBees
+                    ? "branded-login__brand-copy-small--xpressbees"
+                    : isRelianceRetail
+                      ? "branded-login__brand-copy-small--reliance"
+                    : undefined
+              }
+              aria-label={isBlinkit ? "Rapid delivery · Team workspace" : undefined}
+              aria-hidden={isBlinkit || isXpressBees || isRelianceRetail}
+            >
               {isIciciBank ? "ICICI Bank Employee Portal" : `${company.category} · Employee workspace`}
             </small>
+            {isBlinkit && (
+              <small className="branded-login__brand-copy-small--blinkit-visible">
+                Rapid delivery · Team workspace
+              </small>
+            )}
           </span>
           <span className="branded-login__demo-label">ERP portal</span>
         </header>
@@ -58,18 +107,19 @@ export function CompanyBrandLoginPage() {
           {company.description && <p>{company.description}</p>}
         </div>
 
-        <div className="branded-login__art branded-login__art--image">
-          <img
-            className="branded-login__hero-artwork"
-            src={heroAsset}
-            alt={`${company.name} login hero artwork`}
-          />
-        </div>
-
         <p className="branded-login__hero-footnote">
           <ShieldCheck size={15} aria-hidden="true" />
-          {isIciciBank ? "For authorized employees only." : "Access is limited to verified company members."}
+          {isIciciBank
+            ? "For authorized employees only."
+            : isBlinkit
+              ? "For authorized team members only."
+              : isXpressBees
+                ? "For authorized logistics teams only."
+                : isRelianceRetail
+                  ? "For authorized retail teams only."
+                : "Access is limited to verified company members."}
         </p>
+
       </section>
 
       <section className="branded-login__panel">
@@ -90,14 +140,28 @@ export function CompanyBrandLoginPage() {
             <span>
               {isIciciBank
                 ? "Having trouble signing in? Contact your IT support team."
-                : "Need access? Contact your company administrator."}
+                : isBlinkit
+                  ? "Need access? Contact your team administrator."
+                  : isXpressBees
+                    ? "Access support? Contact your logistics administrator"
+                    : isRelianceRetail
+                      ? "Need access? Contact your retail administrator."
+                    : "Need access? Contact your company administrator."}
             </span>
             <ArrowUpRight size={15} aria-hidden="true" />
           </div>
         </div>
         <footer className="branded-login__footer">
-          <span>ERP employee access</span>
-          <span>
+          <span>{isBlinkit ? "Team workspace access" : isRelianceRetail ? "Retail workspace access" : "ERP employee access"}</span>
+          <span
+            className={
+              isXpressBees
+                ? "branded-login__footer-detail--xpressbees"
+                : isRelianceRetail
+                  ? "branded-login__footer-detail--reliance"
+                  : undefined
+            }
+          >
             {isIciciBank
               ? "Secure sign-in · Employee access · Work account required"
               : "Private · Protected · Company-scoped"}

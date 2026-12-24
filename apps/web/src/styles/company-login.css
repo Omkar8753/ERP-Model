@@ -1051,6 +1051,627 @@
   }
 }
 
+/* Responsive two-column company selector from the workspace brief. */
+.workspace-picker {
+  min-height: 100vh;
+  min-height: 100svh;
+  display: grid;
+  grid-template-columns: minmax(300px, 5fr) minmax(0, 7fr);
+  overflow: hidden;
+  background: #f8fafc;
+  color: #0f172a;
+  font-family: "Plus Jakarta Sans", Inter, ui-sans-serif, system-ui, sans-serif;
+}
+
+.workspace-picker__brand-panel {
+  position: relative;
+  display: flex;
+  min-height: 100vh;
+  min-height: 100svh;
+  flex-direction: column;
+  justify-content: space-between;
+  overflow: hidden;
+  padding: 32px clamp(28px, 4vw, 58px) 30px;
+  background: #020617;
+  color: #fff;
+  isolation: isolate;
+}
+
+.workspace-picker__ambient,
+.workspace-picker__grid-texture {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.workspace-picker__ambient {
+  z-index: -1;
+  overflow: hidden;
+}
+
+.workspace-picker__glow {
+  position: absolute;
+  width: 320px;
+  height: 320px;
+  border-radius: 50%;
+  filter: blur(72px);
+}
+
+.workspace-picker__glow--indigo {
+  top: -120px;
+  left: -110px;
+  background: rgba(79, 70, 229, 0.28);
+}
+
+.workspace-picker__glow--emerald {
+  right: -90px;
+  bottom: -100px;
+  background: rgba(16, 185, 129, 0.16);
+}
+
+.workspace-picker__grid-texture {
+  opacity: 0.07;
+  background-image: linear-gradient(to right, #94a3b8 1px, transparent 1px), linear-gradient(to bottom, #94a3b8 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+
+.workspace-picker__topbar,
+.workspace-picker__hero-copy,
+.workspace-picker__brand-footer {
+  position: relative;
+  z-index: 1;
+}
+
+.workspace-picker__topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.workspace-picker__identity {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  color: inherit;
+  text-decoration: none;
+}
+
+.workspace-picker__identity-mark {
+  display: grid;
+  width: 40px;
+  height: 40px;
+  flex: 0 0 auto;
+  place-items: center;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #6366f1, #7c3aed);
+  box-shadow: 0 10px 24px rgba(99, 102, 241, 0.25), 0 0 0 1px rgba(255, 255, 255, 0.18);
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.workspace-picker__identity > span:last-child {
+  display: grid;
+  gap: 2px;
+}
+
+.workspace-picker__identity strong {
+  font-size: 13px;
+  letter-spacing: -0.01em;
+}
+
+.workspace-picker__identity small {
+  color: #94a3b8;
+  font-size: 10px;
+  font-weight: 550;
+}
+
+.workspace-picker__secure-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 10px;
+  border: 1px solid rgba(52, 211, 153, 0.28);
+  border-radius: 999px;
+  background: rgba(16, 185, 129, 0.1);
+  color: #6ee7b7;
+  font-size: 10px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.workspace-picker__secure-pill > span {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #34d399;
+  box-shadow: 0 0 0 4px rgba(52, 211, 153, 0.12);
+}
+
+.workspace-picker__hero-copy {
+  max-width: 480px;
+  margin: auto 0;
+  padding: 70px 0;
+}
+
+.workspace-picker__eyebrow {
+  display: inline-flex;
+  align-items: center;
+  margin: 0;
+  padding: 6px 10px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 7px;
+  background: rgba(255, 255, 255, 0.05);
+  color: #a5b4fc;
+  font-size: 10px;
+  font-weight: 750;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.workspace-picker__hero-copy h1 {
+  margin: 20px 0 0;
+  color: #fff;
+  font-size: clamp(36px, 4vw, 54px);
+  font-weight: 800;
+  letter-spacing: -0.055em;
+  line-height: 1.08;
+}
+
+.workspace-picker__hero-copy h1 span {
+  background: linear-gradient(90deg, #a5b4fc, #bae6fd 48%, #6ee7b7);
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+}
+
+.workspace-picker__lead {
+  max-width: 430px;
+  margin: 16px 0 0;
+  color: #cbd5e1;
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.workspace-picker__security-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin-top: 30px;
+  padding: 15px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.04);
+  backdrop-filter: blur(14px);
+}
+
+.workspace-picker__security-icon {
+  display: grid;
+  width: 32px;
+  height: 32px;
+  flex: 0 0 auto;
+  place-items: center;
+  border-radius: 9px;
+  background: rgba(99, 102, 241, 0.2);
+  color: #a5b4fc;
+  box-shadow: 0 0 0 1px rgba(129, 140, 248, 0.3);
+}
+
+.workspace-picker__security-card > span:last-child {
+  display: grid;
+  gap: 3px;
+}
+
+.workspace-picker__security-card strong {
+  font-size: 12px;
+}
+
+.workspace-picker__security-card small {
+  color: #94a3b8;
+  font-size: 11px;
+  line-height: 1.55;
+}
+
+.workspace-picker__brand-footer {
+  padding-top: 18px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  color: #94a3b8;
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 9px;
+  letter-spacing: 0.02em;
+}
+
+.workspace-picker__workspace {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  padding: clamp(32px, 6vw, 78px) clamp(24px, 6vw, 92px);
+  background: #f8fafc;
+}
+
+.workspace-picker__workspace-inner {
+  width: 100%;
+  max-width: 720px;
+  margin: 0 auto;
+}
+
+.workspace-picker__workspace-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 24px;
+}
+
+.workspace-picker__workspace-header h2 {
+  margin: 0;
+  color: #0f172a;
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: -0.035em;
+}
+
+.workspace-picker__workspace-header p {
+  margin: 5px 0 0;
+  color: #64748b;
+  font-size: 11px;
+}
+
+.workspace-picker__workspace-header kbd {
+  display: inline-flex;
+  min-width: 18px;
+  justify-content: center;
+  padding: 2px 4px;
+  border: 1px solid #cbd5e1;
+  border-radius: 4px;
+  background: #fff;
+  color: #475569;
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 9px;
+}
+
+.workspace-picker__search {
+  position: relative;
+  display: flex;
+  width: min(100%, 250px);
+  align-items: center;
+  flex: 0 0 250px;
+  color: #94a3b8;
+}
+
+.workspace-picker__search > svg {
+  position: absolute;
+  left: 12px;
+  pointer-events: none;
+}
+
+.workspace-picker__search input {
+  width: 100%;
+  height: 38px;
+  padding: 0 34px 0 34px;
+  border: 1px solid #e2e8f0;
+  border-radius: 11px;
+  outline: none;
+  background: #fff;
+  color: #0f172a;
+  font-size: 11px;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
+}
+
+.workspace-picker__search input::placeholder {
+  color: #94a3b8;
+}
+
+.workspace-picker__search input:focus {
+  border-color: #6366f1;
+  box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.1);
+}
+
+.workspace-picker__search kbd {
+  position: absolute;
+  right: 9px;
+  padding: 2px 5px;
+  border: 1px solid #e2e8f0;
+  border-radius: 4px;
+  background: #f8fafc;
+  color: #94a3b8;
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 9px;
+}
+
+.workspace-picker__cards {
+  display: grid;
+  gap: 12px;
+}
+
+.workspace-picker__workspace-card {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  min-height: 96px;
+  align-items: center;
+  gap: 15px;
+  overflow: hidden;
+  padding: 15px 16px;
+  border: 1px solid rgba(226, 232, 240, 0.95);
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 3px 12px rgba(15, 23, 42, 0.025);
+  color: inherit;
+  text-decoration: none;
+  transition: border-color 160ms ease, box-shadow 160ms ease, transform 160ms ease;
+}
+
+.workspace-picker__workspace-card:hover {
+  transform: translateY(-2px);
+  border-color: color-mix(in srgb, var(--workspace-accent), #e2e8f0 56%);
+  box-shadow: 0 14px 28px rgba(15, 23, 42, 0.08);
+}
+
+.workspace-picker__workspace-card:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--workspace-accent), white 35%);
+  outline-offset: 3px;
+}
+
+.workspace-picker__accent-bar {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 4px;
+  background: var(--workspace-accent);
+  opacity: 0;
+  transition: opacity 160ms ease;
+}
+
+.workspace-picker__workspace-card:hover .workspace-picker__accent-bar,
+.workspace-picker__workspace-card:focus-visible .workspace-picker__accent-bar {
+  opacity: 1;
+}
+
+.workspace-picker__workspace-icon {
+  display: grid;
+  width: 48px;
+  height: 48px;
+  flex: 0 0 auto;
+  place-items: center;
+  border-radius: 13px;
+  background: color-mix(in srgb, var(--workspace-accent), white 90%);
+  color: var(--workspace-accent);
+  transition: background 160ms ease, color 160ms ease;
+}
+
+.workspace-picker__workspace-card:hover .workspace-picker__workspace-icon,
+.workspace-picker__workspace-card:focus-visible .workspace-picker__workspace-icon {
+  background: var(--workspace-accent);
+  color: #fff;
+}
+
+.workspace-picker__workspace-copy {
+  display: grid;
+  min-width: 0;
+  gap: 6px;
+}
+
+.workspace-picker__workspace-name-row {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 9px;
+}
+
+.workspace-picker__workspace-name-row strong {
+  overflow: hidden;
+  color: #0f172a;
+  font-size: 14px;
+  font-weight: 750;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.workspace-picker__workspace-name-row em {
+  padding: 3px 7px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--workspace-accent), white 90%);
+  color: var(--workspace-accent);
+  font-size: 9px;
+  font-style: normal;
+  font-weight: 750;
+  white-space: nowrap;
+}
+
+.workspace-picker__workspace-meta {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 8px;
+  color: #64748b;
+  font-size: 10px;
+}
+
+.workspace-picker__workspace-meta > span:first-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.workspace-picker__workspace-meta code {
+  color: #94a3b8;
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 9px;
+  white-space: nowrap;
+}
+
+.workspace-picker__continue {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+  padding: 7px 9px;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  color: #64748b;
+  font-size: 10px;
+  font-weight: 750;
+  white-space: nowrap;
+  transition: background 160ms ease, border-color 160ms ease, color 160ms ease;
+}
+
+.workspace-picker__workspace-card:hover .workspace-picker__continue,
+.workspace-picker__workspace-card:focus-visible .workspace-picker__continue {
+  border-color: var(--workspace-accent);
+  background: var(--workspace-accent);
+  color: #fff;
+}
+
+.workspace-picker__empty-state {
+  display: grid;
+  gap: 5px;
+  padding: 38px 20px;
+  border: 1px dashed #cbd5e1;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.72);
+  color: #64748b;
+  text-align: center;
+}
+
+.workspace-picker__empty-state strong {
+  color: #334155;
+  font-size: 13px;
+}
+
+.workspace-picker__empty-state span {
+  font-size: 11px;
+}
+
+@media (max-width: 1050px) {
+  .workspace-picker__workspace {
+    padding-right: 32px;
+    padding-left: 32px;
+  }
+
+  .workspace-picker__continue {
+    display: none;
+  }
+}
+
+@media (max-width: 800px) {
+  .workspace-picker {
+    display: block;
+    overflow: visible;
+  }
+
+  .workspace-picker__brand-panel {
+    min-height: 590px;
+    padding: 26px 24px 24px;
+  }
+
+  .workspace-picker__hero-copy {
+    padding: 48px 0;
+  }
+
+  .workspace-picker__workspace {
+    min-height: 100svh;
+    padding: 38px 20px 48px;
+  }
+
+  .workspace-picker__workspace-header {
+    align-items: stretch;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .workspace-picker__search {
+    width: 100%;
+    flex-basis: auto;
+  }
+}
+
+@media (max-width: 520px) {
+  .workspace-picker__topbar {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .workspace-picker__secure-pill {
+    margin-left: 52px;
+  }
+
+  .workspace-picker__hero-copy h1 {
+    font-size: 37px;
+  }
+
+  .workspace-picker__workspace-card {
+    align-items: flex-start;
+    padding: 14px;
+  }
+
+  .workspace-picker__workspace-icon {
+    width: 42px;
+    height: 42px;
+  }
+
+  .workspace-picker__workspace-name-row {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .workspace-picker__workspace-meta {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 3px;
+  }
+
+  .workspace-picker__workspace-meta > span:nth-child(2) {
+    display: none;
+  }
+}
+
+/* Company selector brand marks: use the supplied logo assets without cropping. */
+.workspace-picker__workspace-card {
+  min-height: 104px;
+  border-radius: 18px;
+}
+
+.workspace-picker__workspace-logo {
+  display: grid;
+  width: 56px;
+  height: 56px;
+  flex: 0 0 56px;
+  place-items: center;
+  overflow: hidden;
+  border: 1px solid rgba(226, 232, 240, 0.9);
+  border-radius: 15px;
+  background: #f8fafc;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.8);
+}
+
+.workspace-picker__workspace-logo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 7px;
+  object-fit: contain;
+  object-position: center;
+}
+
+.workspace-picker__workspace-card:hover .workspace-picker__workspace-logo,
+.workspace-picker__workspace-card:focus-visible .workspace-picker__workspace-logo {
+  border-color: color-mix(in srgb, var(--workspace-accent), #e2e8f0 55%);
+  background: color-mix(in srgb, var(--workspace-accent), white 94%);
+}
+
+.workspace-picker__workspace-meta {
+  gap: 0;
+}
+
+@media (max-width: 520px) {
+  .workspace-picker__workspace-logo {
+    width: 56px;
+    height: 56px;
+    flex-basis: 56px;
+  }
+}
+
 /* ICICI Bank theme: intentionally scoped so other company login pages are unchanged. */
 .branded-login[data-company="icici-bank"] {
   --company-primary: #e35205 !important;
@@ -1434,4 +2055,180 @@
     max-width: 100% !important;
     max-height: none !important;
   }
+}
+
+/* Shared full-bleed hero treatment for every branded sign-in page. */
+.branded-login[data-company] .branded-login__hero {
+  min-height: 100vh !important;
+  min-height: 100svh !important;
+  background-color: var(--company-ink) !important;
+  background-image: var(--company-hero-image) !important;
+  background-position: center center !important;
+  background-repeat: no-repeat !important;
+  background-size: cover !important;
+}
+
+.branded-login[data-company] .branded-login__hero::before {
+  z-index: 0 !important;
+  opacity: 1 !important;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.18), rgba(0, 0, 0, 0.58)) !important;
+}
+
+.branded-login[data-company] .branded-login__hero > *:not(.branded-login__hero-noise) {
+  position: relative;
+  z-index: 1;
+}
+
+.branded-login[data-company] .branded-login__hero-footnote {
+  align-self: flex-start;
+  margin-top: auto !important;
+  margin-bottom: 0;
+  color: rgba(255, 255, 255, 0.92) !important;
+  text-shadow: 0 1px 12px rgba(0, 0, 0, 0.58);
+}
+
+.branded-login[data-company] .branded-login__hero-footnote svg {
+  flex: 0 0 auto;
+  color: currentColor;
+}
+
+.branded-login[data-company="reliance-retail"] .branded-login__hero::before {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.58)) !important;
+}
+
+.branded-login[data-company="reliance-retail"] .branded-login__hero-footnote {
+  color: #111827 !important;
+  text-shadow: 0 1px 8px rgba(255, 255, 255, 0.58);
+}
+
+@media (min-width: 681px) {
+  .branded-login[data-company="reliance-retail"] .branded-login__hero-copy {
+    margin-top: clamp(48px, calc(11vh - 24px), 102px);
+  }
+
+  .branded-login[data-company="blinkit"] .branded-login__hero-copy {
+    margin-top: calc(clamp(72px, 11vh, 126px) + 32px + 1in - 4cm);
+  }
+}
+
+@media (max-width: 680px) {
+  .branded-login[data-company] .branded-login__hero {
+    min-height: 100vh !important;
+    min-height: 100svh !important;
+    padding: 20px 21px 28px;
+  }
+
+  .branded-login[data-company="blinkit"] .branded-login__hero-copy {
+    margin-top: calc(62px + 1in - 4cm);
+  }
+}
+
+/* Blinkit-only header branding and compact workspace label. */
+.branded-login[data-company="blinkit"] .branded-login__brand {
+  gap: 8px;
+}
+
+.branded-login[data-company="blinkit"] .branded-login__brand-logo--blinkit {
+  display: block;
+  width: auto;
+  height: 38px;
+  flex: 0 0 auto;
+  object-fit: contain;
+  object-position: center;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.branded-login[data-company="blinkit"] .branded-login__brand-copy-small--blinkit {
+  display: none;
+  font-size: 0;
+}
+
+.branded-login[data-company="blinkit"] .branded-login__brand-copy-small--blinkit::after {
+  color: rgba(255, 255, 255, 0.64);
+  content: "Rapid delivery · Team workspace";
+  font-size: 10px;
+}
+
+.branded-login[data-company="blinkit"] .branded-login__brand-copy-small--blinkit-visible {
+  color: rgba(255, 255, 255, 0.64);
+  font-size: 10px;
+}
+
+/* Xpressbees-only header branding. */
+.branded-login[data-company="xpressbees"] .branded-login__brand {
+  gap: 8px;
+}
+
+.branded-login[data-company="xpressbees"] .branded-login__brand-logo--xpressbees {
+  display: block;
+  width: auto;
+  height: 38px;
+  flex: 0 0 auto;
+  object-fit: contain;
+  object-position: center;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.branded-login[data-company="xpressbees"] .branded-login__brand-copy-small--xpressbees {
+  font-size: 0;
+}
+
+.branded-login[data-company="xpressbees"] .branded-login__brand-copy-small--xpressbees::after {
+  color: rgba(255, 255, 255, 0.64);
+  content: "Logistics hub · Team workspace";
+  font-size: 10px;
+}
+
+.branded-login[data-company="xpressbees"] .branded-login__footer-detail--xpressbees {
+  font-size: 0;
+}
+
+.branded-login[data-company="xpressbees"] .branded-login__footer-detail--xpressbees::after {
+  content: "Secure access · Team workspace · Internal use";
+  font-size: 9px;
+}
+
+/* ICICI Bank and Reliance Retail header branding. */
+.branded-login[data-company="icici-bank"] .branded-login__brand,
+.branded-login[data-company="reliance-retail"] .branded-login__brand {
+  gap: 8px;
+}
+
+.branded-login[data-company="icici-bank"] .branded-login__brand-logo--icici,
+.branded-login[data-company="reliance-retail"] .branded-login__brand-logo--reliance {
+  display: block;
+  width: auto;
+  height: 38px;
+  flex: 0 0 auto;
+  object-fit: contain;
+  object-position: center;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.branded-login[data-company="reliance-retail"] .branded-login__brand-copy-small--reliance {
+  font-size: 0;
+}
+
+.branded-login[data-company="reliance-retail"] .branded-login__brand-copy-small--reliance::after {
+  color: rgba(17, 24, 39, 0.68);
+  content: "Retail operations · Team workspace";
+  font-size: 10px;
+}
+
+.branded-login[data-company="reliance-retail"] .branded-login__footer-detail--reliance {
+  font-size: 0;
+}
+
+.branded-login[data-company="reliance-retail"] .branded-login__footer-detail--reliance::after {
+  content: "Secure access · Retail teams · Internal use";
+  font-size: 9px;
 }

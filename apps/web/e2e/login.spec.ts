@@ -9,7 +9,7 @@ test("shows the company picker with stable direct sign-in routes", async ({ page
   );
 
   await page.goto("/login");
-  await expect(page.getByRole("heading", { name: "Choose your company" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Find your workspace" })).toBeVisible();
   for (const [name, slug] of [
     ["Reliance Retail", "reliance-retail"],
     ["ICICI Bank", "icici-bank"],
@@ -23,7 +23,7 @@ test("shows the company picker with stable direct sign-in routes", async ({ page
 test("redirects unknown company slugs to the safe company picker", async ({ page }) => {
   await page.goto("/login/not-a-company");
   await expect(page).toHaveURL(/\/login$/);
-  await expect(page.getByRole("heading", { name: "Choose your company" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Find your workspace" })).toBeVisible();
 });
 
 test("renders a separate configured page for every direct company URL", async ({ page }) => {
@@ -34,16 +34,16 @@ test("renders a separate configured page for every direct company URL", async ({
     route.fulfill({ status: 401, contentType: "application/json", body: '{"message":"Unauthorized"}' })
   );
 
-  for (const [name, slug] of [
-    ["Reliance Retail", "reliance-retail"],
-    ["ICICI Bank", "icici-bank"],
-    ["Blinkit", "blinkit"],
-    ["Xpressbees", "xpressbees"]
+  for (const [name, slug, heading] of [
+    ["Reliance Retail", "reliance-retail", "Sign in to Reliance Retail"],
+    ["ICICI Bank", "icici-bank", "Sign in to ICICI Bank"],
+    ["Blinkit", "blinkit", "Blinkit workspace sign-in"],
+    ["Xpressbees", "xpressbees", "Sign in to Xpressbees"]
   ]) {
     await page.goto(`/login/${slug}`);
     await expect(page).toHaveTitle(`${name} employee sign-in | ERP workspace`);
     await expect(page.locator("main.branded-login")).toHaveAttribute("data-company", slug);
-    await expect(page.getByRole("heading", { name: `Sign in to ${name}` })).toBeVisible();
+    await expect(page.getByRole("heading", { name: heading })).toBeVisible();
   }
 });
 
@@ -150,7 +150,7 @@ test("clears the authenticated session when refresh fails", async ({ page }) => 
   await page.getByRole("button", { name: "Sign in" }).click();
 
   await expect(page).toHaveURL(/\/login$/);
-  await expect(page.getByRole("heading", { name: "Choose your company" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Find your workspace" })).toBeVisible();
 });
 
 test("requests password recovery without exposing account lookup results", async ({ page }) => {

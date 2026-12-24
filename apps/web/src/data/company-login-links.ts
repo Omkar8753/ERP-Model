@@ -28,9 +28,9 @@ export const companyLoginLinks = [
     initials: "RR",
     icon: Building2,
     tone: "bg-blue-50 text-blue-700 dark:bg-blue-500/10 dark:text-blue-300",
-    eyebrow: "Retail operations",
-    headline: "Make every store day flow.",
-    description: "A focused workspace for store, supply, and support teams.",
+    eyebrow: "Store operations",
+    headline: "Connecting every store.",
+    description: "",
     workspaceHint: "Stores · supply · shared services",
     theme: { primary: "#3e6699", ink: "#172a3f", accent: "#d7a15c", surface: "#f6f8fb", soft: "#e6edf5" }
   },
@@ -54,8 +54,8 @@ export const companyLoginLinks = [
     initials: "B",
     icon: PackageCheck,
     tone: "bg-lime-50 text-lime-700 dark:bg-lime-500/10 dark:text-lime-300",
-    eyebrow: "Quick-commerce teams",
-    headline: "Ready when the shift starts.",
+    eyebrow: "Delivery operations",
+    headline: "Every minute moves us",
     description: "",
     workspaceHint: "Hubs · fulfilment · support",
     theme: { primary: "#496554", ink: "#182b22", accent: "#b8d47a", surface: "#f5f8f4", soft: "#e7eee5" }
@@ -68,8 +68,8 @@ export const companyLoginLinks = [
     icon: Truck,
     tone: "bg-amber-50 text-amber-700 dark:bg-amber-500/10 dark:text-amber-300",
     eyebrow: "Logistics operations",
-    headline: "Keep every handoff moving.",
-    description: "A dependable workspace for teams coordinating work across locations.",
+    headline: "Every shipment counts.",
+    description: "",
     workspaceHint: "Depots · fleet · coordination",
     theme: { primary: "#65546f", ink: "#2a2232", accent: "#d5a06c", surface: "#f8f6f8", soft: "#eee8ef" }
   }

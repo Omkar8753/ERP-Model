@@ -1,7 +1,14 @@
 import { PrismaClient } from "@prisma/client";
-import { hash } from "bcryptjs";
+import { compare, hash } from "bcryptjs";
 
 const prisma = new PrismaClient();
+
+interface SeedCompany {
+  name: string;
+  slug: string;
+  email: string;
+  password: string;
+}
 
 const permissionKeys = [
   "company.create",
@@ -43,14 +50,60 @@ const permissionKeys = [
   "audit.export"
 ];
 
-function slugifyCompanyName(name: string): string {
-  const slug = name
-    .normalize("NFKD")
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-|-$/g, "");
-  if (!slug) throw new Error("SEED_COMPANY_NAME must contain letters or numbers.");
-  return slug;
+function readCompanies(): SeedCompany[] {
+  const raw = process.env.SEED_COMPANIES_JSON;
+  if (!raw) {
+    throw new Error("Set SEED_COMPANIES_JSON to a JSON array of four company administrators.");
+  }
+
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(raw);
+  } catch {
+    throw new Error("SEED_COMPANIES_JSON must contain valid JSON.");
+  }
+  if (!Array.isArray(parsed) || parsed.length !== 4) {
+    throw new Error("SEED_COMPANIES_JSON must contain exactly four companies.");
+  }
+
+  const companies = parsed.map((entry, index): SeedCompany => {
+    if (!entry || typeof entry !== "object") {
+      throw new Error(`SEED_COMPANIES_JSON entry ${index + 1} must be an object.`);
+    }
+
+    const company = entry as Record<string, unknown>;
+    if (
+      typeof company.name !== "string" ||
+      typeof company.slug !== "string" ||
+      typeof company.email !== "string" ||
+      typeof company.password !== "string"
+    ) {
+      throw new Error(`SEED_COMPANIES_JSON entry ${index + 1} needs name, slug, email, and password strings.`);
+    }
+
+    const name = company.name.trim();
+    const slug = company.slug.trim();
+    const email = company.email.trim().toLowerCase();
+    if (!name || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) {
+      throw new Error(`SEED_COMPANIES_JSON entry ${index + 1} has an invalid name or slug.`);
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      throw new Error(`SEED_COMPANIES_JSON entry ${index + 1} has an invalid email.`);
+    }
+    if (company.password.length < 12) {
+      throw new Error(`SEED_COMPANIES_JSON entry ${index + 1} password must contain at least 12 characters.`);
+    }
+
+    return { name, slug, email, password: company.password };
+  });
+
+  if (new Set(companies.map(({ slug }) => slug)).size !== companies.length) {
+    throw new Error("Each seeded company must have a distinct slug.");
+  }
+  if (new Set(companies.map(({ email }) => email)).size !== companies.length) {
+    throw new Error("Each seeded company must have a distinct administrator email.");
+  }
+  return companies;
 }
 
 async function seed(): Promise<void> {
@@ -58,66 +111,98 @@ async function seed(): Promise<void> {
     throw new Error("The development seed is disabled unless NODE_ENV=development.");
   }
 
-  const email = process.env.SEED_ADMIN_EMAIL?.trim().toLowerCase();
-  const password = process.env.SEED_ADMIN_PASSWORD;
-  const companyName = process.env.SEED_COMPANY_NAME?.trim();
-  if (!email || !password || !companyName) {
-    throw new Error("Set SEED_ADMIN_EMAIL, SEED_ADMIN_PASSWORD, and SEED_COMPANY_NAME in .env.");
-  }
-  if (password.length < 12) {
-    throw new Error("SEED_ADMIN_PASSWORD must contain at least 12 characters.");
-  }
-  if (await prisma.user.findUnique({ where: { email }, select: { id: true } })) {
-    throw new Error(`A user with ${email} already exists; the seed will not reset credentials.`);
-  }
+  const companies = readCompanies();
+  const passwordHashes = await Promise.all(companies.map(({ password }) => hash(password, 12)));
+  const permissions = await Promise.all(
+    permissionKeys.map((key) =>
+      prisma.permission.upsert({
+        where: { key },
+        create: { key, description: `${key.split(".")[1]} ${key.split(".")[0]}` },
+        update: {}
+      })
+    )
+  );
 
-  const passwordHash = await hash(password, 12);
-  await prisma.$transaction(async (transaction) => {
-    const company = await transaction.company.create({
-      data: { name: companyName, slug: slugifyCompanyName(companyName) }
-    });
-    const role = await transaction.role.create({
-      data: {
-        companyId: company.id,
-        name: "Super Admin",
-        description: "Development company administrator",
-        isSystem: true
+  for (const [index, companyInput] of companies.entries()) {
+    await prisma.$transaction(async (transaction) => {
+      const company = await transaction.company.upsert({
+        where: { slug: companyInput.slug },
+        create: { name: companyInput.name, slug: companyInput.slug },
+        update: { name: companyInput.name, isActive: true }
+      });
+      const role = await transaction.role.upsert({
+        where: { companyId_name: { companyId: company.id, name: "Super Admin" } },
+        create: {
+          companyId: company.id,
+          name: "Super Admin",
+          description: `${company.name} company administrator`,
+          isSystem: true
+        },
+        update: {
+          description: `${company.name} company administrator`,
+          isSystem: true
+        }
+      });
+      const existingUser = await transaction.user.findUnique({
+        where: { email: companyInput.email },
+        select: { id: true, passwordHash: true }
+      });
+      const passwordChanged =
+        existingUser !== null &&
+        !(await compare(companyInput.password, existingUser.passwordHash));
+      const user = await transaction.user.upsert({
+        where: { email: companyInput.email },
+        create: {
+          email: companyInput.email,
+          passwordHash: passwordHashes[index],
+          displayName: `${company.name} Administrator`,
+          mustChangePassword: true
+        },
+        update: {
+          displayName: `${company.name} Administrator`,
+          ...(passwordChanged ? {
+            passwordHash: passwordHashes[index],
+            mustChangePassword: true
+          } : {}),
+          failedLoginAttempts: 0,
+          lockedUntil: null
+        }
+      });
+
+      if (passwordChanged) {
+        await transaction.refreshToken.deleteMany({ where: { userId: user.id } });
+      }
+
+      await transaction.rolePermission.createMany({
+        data: permissions.map((permission) => ({ roleId: role.id, permissionId: permission.id })),
+        skipDuplicates: true
+      });
+      await transaction.userRole.upsert({
+        where: {
+          userId_roleId_companyId: {
+            userId: user.id,
+            roleId: role.id,
+            companyId: company.id
+          }
+        },
+        create: { userId: user.id, roleId: role.id, companyId: company.id },
+        update: {}
+      });
+
+      if (!existingUser) {
+        await transaction.auditLog.create({
+          data: {
+            companyId: company.id,
+            actorId: user.id,
+            action: "seed.created",
+            entityType: "Company",
+            entityId: company.id
+          }
+        });
       }
     });
-    const permissions = await Promise.all(
-      permissionKeys.map((key) =>
-        transaction.permission.upsert({
-          where: { key },
-          create: { key, description: `${key.split(".")[1]} ${key.split(".")[0]}` },
-          update: {}
-        })
-      )
-    );
-    await transaction.rolePermission.createMany({
-      data: permissions.map((permission) => ({ roleId: role.id, permissionId: permission.id }))
-    });
-    const user = await transaction.user.create({
-      data: {
-        email,
-        passwordHash,
-        displayName: "Development Super Admin",
-        mustChangePassword: true
-      }
-    });
-    await transaction.userRole.create({
-      data: { userId: user.id, roleId: role.id, companyId: company.id }
-    });
-    await transaction.auditLog.create({
-      data: {
-        companyId: company.id,
-        actorId: user.id,
-        action: "seed.created",
-        entityType: "Company",
-        entityId: company.id
-      }
-    });
-  });
-  console.info(`Development administrator created: ${email}`);
+    console.info(`Development administrator provisioned for ${companyInput.slug}: ${companyInput.email}`);
+  }
 }
 
 seed()

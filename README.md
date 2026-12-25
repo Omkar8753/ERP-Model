@@ -21,7 +21,7 @@ See the [implementation plan](./docs/implementation-plan.md) for phase gates and
    npm run db:migrate
    ```
 
-5. To create a development-only first administrator, set `SEED_ADMIN_EMAIL`, `SEED_ADMIN_PASSWORD`, and optionally `SEED_COMPANY_NAME` in `.env`, then run `npm run db:seed`. The seed refuses to run outside `NODE_ENV=development`, does not contain a baked-in password, and requires a password change at first login.
+5. To provision the four development tenants, set `SEED_COMPANIES_JSON` in the root `.env` to the four-entry JSON example in `.env.example`, supplying a unique password of at least 12 characters for each administrator, then run `npm run db:seed`. The seed refuses to run outside `NODE_ENV=development`, hashes passwords, creates company-scoped Super Admin roles and memberships, and requires a password change at first login. Re-running it syncs changed configured passwords, clears login lockouts, and revokes refresh sessions when a password changes.
 6. Start both applications: `npm run dev`
 7. Open <http://localhost:5173>. The API runs at <http://localhost:3000>; API docs are at <http://localhost:3000/api/docs>.
 
@@ -38,7 +38,7 @@ These are example tenant labels with neutral, locally rendered artwork; no offic
 
 The URL slug is only a requested tenant. `POST /api/v1/auth/login` resolves it against an active `Company.slug` and requires an explicit `UserRole.companyId` membership before setting the existing HTTP-only cookies. The signed access and refresh tokens carry the resolved company ID; refresh, `/auth/me`, permission checks, password change, and the dashboard re-check or use that server-verified context. A browser-provided slug or `X-Company-ID` header cannot grant access.
 
-The schema migration derives a slug for existing company rows. The four example labels are **not** automatically provisioned as database tenants, and no employee accounts or credentials are created for them. A matching active company record and employee role assignment must be provisioned before that branded page can authenticate an employee. The development seed creates one company-scoped administrator only when its documented environment values are explicitly configured.
+The schema migration derives a slug for existing company rows. The four example labels are provisioned as database tenants only when the development seed is explicitly configured and run. Each configured administrator email must be unique; no default credentials are included. Company-scoped roles and `UserRole.companyId` memberships are created for each tenant.
 
 For production custom domains, map the trusted request hostname to a company on the server. This local path-based picker is a tenant selection hint, not production tenant resolution.
 
@@ -55,7 +55,7 @@ To enable password recovery, also configure `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER
 - `npm test` — workspace tests
 - `npm run build` — production builds
 - `npm run db:migrate` — apply Prisma development migrations
-- `npm run db:seed` — create the local development administrator and initial company
+- `npm run db:seed` — idempotently provision the four configured local development companies and administrators
 - `npx playwright install chromium` — install the browser needed by the web end-to-end test (first run only)
 
 ## Implementation checklist

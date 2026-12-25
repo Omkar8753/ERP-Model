@@ -1,4 +1,4 @@
-{
+
   "name": "erp-system",
   "version": "0.1.0",
   "private": true,
@@ -9,7 +9,7 @@
     "packages/types"
   ],
   "scripts": {
-    "build": "npm run build --workspaces --if-present",
+    "build": "npm run build -w @erp/types && npm run build --workspaces --if-present",
     "typecheck": "npm run typecheck --workspaces --if-present",
     "test": "npm run test --workspaces --if-present",
     "dev": "concurrently \"npm run start:dev -w @erp/api\" \"npm run dev -w @erp/web\"",

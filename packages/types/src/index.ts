@@ -1,5 +1,5 @@
-export * from "./domain";
-export * from "./company-brand-assets";
+export * from "./domain.js";
+export * from "./company-brand-assets.js";
 
 export interface AuthenticatedUser {
   id: string;

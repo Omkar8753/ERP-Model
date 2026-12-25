@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
+import axios from "axios";
 import { ArrowRight, Eye, EyeOff } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { Link, useLocation, useNavigate } from "react-router-dom";
@@ -42,8 +43,15 @@ export function CompanyLoginForm({ company }: { company: CompanyLoginLink }) {
       });
       setUser(data.user);
       navigate(data.mustChangePassword ? "/change-password" : location.state?.from ?? "/", { replace: true });
-    } catch {
-      setServerError("Sign-in failed. Check your credentials and company access, then try again.");
+    } catch (error: unknown) {
+      const apiMessage = axios.isAxiosError(error)
+        ? (error.response?.data as { message?: string } | undefined)?.message
+        : undefined;
+      setServerError(
+        typeof apiMessage === "string" && apiMessage.trim()
+          ? apiMessage
+          : "Sign-in failed. Check your credentials and company access, then try again."
+      );
     }
   });
 

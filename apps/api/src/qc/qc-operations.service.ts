@@ -46,25 +46,32 @@ export class QcOperationsService {
     const totalAmount = new Prisma.Decimal(dto.totalAmount);
     if (!totalAmount.isPositive()) throw new BadRequestException("Order amount must be greater than zero");
 
-    return this.prisma.$transaction(async (transaction) => {
-      const order = await transaction.qcOrder.create({
-        data: {
-          companyId: actor.companyId,
-          externalOrderId: dto.externalOrderId.trim(),
-          locationRef: dto.locationRef.trim(),
-          totalAmount
-        }
+    try {
+      return await this.prisma.$transaction(async (transaction) => {
+        const order = await transaction.qcOrder.create({
+          data: {
+            companyId: actor.companyId,
+            externalOrderId: dto.externalOrderId.trim(),
+            locationRef: dto.locationRef.trim(),
+            totalAmount
+          }
+        });
+        await writeAuditLog({
+          transaction,
+          ...actor,
+          action: "qc.order.created",
+          entityType: "QcOrder",
+          entityId: order.id,
+          metadata: { externalOrderId: order.externalOrderId }
+        });
+        return order;
       });
-      await writeAuditLog({
-        transaction,
-        ...actor,
-        action: "qc.order.created",
-        entityType: "QcOrder",
-        entityId: order.id,
-        metadata: { externalOrderId: order.externalOrderId }
-      });
-      return order;
-    });
+    } catch (error) {
+      if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
+        throw new ConflictException("An order with this external order ID already exists");
+      }
+      throw error;
+    }
   }
 
   async updateOrderStatus(actor: ActorContext, orderId: string, dto: UpdateQcOrderStatusDto) {
@@ -107,24 +114,31 @@ export class QcOperationsService {
   }
 
   async createPicker(actor: ActorContext, dto: CreateQcPickerDto) {
-    return this.prisma.$transaction(async (transaction) => {
-      const picker = await transaction.qcPicker.create({
-        data: {
-          companyId: actor.companyId,
-          employeeRef: dto.employeeRef.trim(),
-          displayName: dto.displayName.trim()
-        }
+    try {
+      return await this.prisma.$transaction(async (transaction) => {
+        const picker = await transaction.qcPicker.create({
+          data: {
+            companyId: actor.companyId,
+            employeeRef: dto.employeeRef.trim(),
+            displayName: dto.displayName.trim()
+          }
+        });
+        await writeAuditLog({
+          transaction,
+          ...actor,
+          action: "qc.picker.created",
+          entityType: "QcPicker",
+          entityId: picker.id,
+          metadata: { employeeRef: picker.employeeRef }
+        });
+        return picker;
       });
-      await writeAuditLog({
-        transaction,
-        ...actor,
-        action: "qc.picker.created",
-        entityType: "QcPicker",
-        entityId: picker.id,
-        metadata: { employeeRef: picker.employeeRef }
-      });
-      return picker;
-    });
+    } catch (error) {
+      if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
+        throw new ConflictException("A picker with this employee reference already exists");
+      }
+      throw error;
+    }
   }
 
   async assignPicker(actor: ActorContext, dto: CreateQcPickerAssignmentDto) {
@@ -239,26 +253,33 @@ export class QcOperationsService {
       throw new BadRequestException("Business date is invalid");
     }
 
-    return this.prisma.$transaction(async (transaction) => {
-      const session = await transaction.qcCashSession.create({
-        data: {
-          companyId: actor.companyId,
-          locationRef: dto.locationRef.trim(),
-          businessDate,
-          openingFloat,
-          expectedCash: openingFloat
-        }
+    try {
+      return await this.prisma.$transaction(async (transaction) => {
+        const session = await transaction.qcCashSession.create({
+          data: {
+            companyId: actor.companyId,
+            locationRef: dto.locationRef.trim(),
+            businessDate,
+            openingFloat,
+            expectedCash: openingFloat
+          }
+        });
+        await writeAuditLog({
+          transaction,
+          ...actor,
+          action: "qc.cash_session.opened",
+          entityType: "QcCashSession",
+          entityId: session.id,
+          metadata: { locationRef: session.locationRef, businessDate: dto.businessDate }
+        });
+        return session;
       });
-      await writeAuditLog({
-        transaction,
-        ...actor,
-        action: "qc.cash_session.opened",
-        entityType: "QcCashSession",
-        entityId: session.id,
-        metadata: { locationRef: session.locationRef, businessDate: dto.businessDate }
-      });
-      return session;
-    });
+    } catch (error) {
+      if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
+        throw new ConflictException("A cash session already exists for this location and business date");
+      }
+      throw error;
+    }
   }
 
   async createCashEntry(actor: ActorContext, sessionId: string, dto: CreateQcCashEntryDto) {

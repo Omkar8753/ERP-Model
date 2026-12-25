@@ -11,9 +11,11 @@ async function bootstrap(): Promise<void> {
   const config = app.get(ConfigService);
   const allowedOrigin = config.getOrThrow<string>("WEB_ORIGIN");
 
+  const origins = allowedOrigin.split(",").map((origin) => origin.trim()).filter(Boolean);
+
   app.use(helmet());
   app.use(cookieParser());
-  app.enableCors({ origin: allowedOrigin, credentials: true });
+  app.enableCors({ origin: origins.length === 1 ? origins[0] : origins, credentials: true });
   app.setGlobalPrefix("api/v1");
   app.useGlobalPipes(
     new ValidationPipe({

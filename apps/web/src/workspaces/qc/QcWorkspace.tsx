@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import type { CSSProperties, ReactNode } from "react";
+import axios from "axios";
 import { NavLink, Outlet, useLocation, useOutletContext } from "react-router-dom";
 import {
   resolveCompanyLogoUrl,
@@ -194,6 +195,15 @@ export function QcWorkspace({
   );
 }
 
+function extractErrorMessage(error: unknown, fallback: string): string {
+  if (axios.isAxiosError(error)) {
+    const message = (error.response?.data as { message?: string | string[] } | undefined)?.message;
+    if (Array.isArray(message) && message.length > 0) return message.join(", ");
+    if (typeof message === "string" && message.trim()) return message;
+  }
+  return error instanceof Error ? error.message : fallback;
+}
+
 export function QcModulePage() {
   const { module, companyId, permissions, apiClient } = useOutletContext<QcWorkspaceContext>();
   const [orders, setOrders] = useState<QcOrder[]>([]);
@@ -245,7 +255,7 @@ export function QcModulePage() {
     }
     refresh()
       .catch((requestError: unknown) => {
-        if (active) setError(requestError instanceof Error ? requestError.message : "QC data could not be loaded.");
+        if (active) setError(extractErrorMessage(requestError, "QC data could not be loaded."));
       })
       .finally(() => {
         if (active) setLoading(false);
@@ -255,7 +265,7 @@ export function QcModulePage() {
     };
   }, [canRead, refresh]);
 
-  const perform = async (action: () => Promise<unknown>) => {
+  const perform = async (action: () => Promise<unknown>, form?: HTMLFormElement | null) => {
     if (!apiClient?.post) {
       setError("The QC API client is unavailable; this action was not saved.");
       return;
@@ -264,9 +274,10 @@ export function QcModulePage() {
     setError("");
     try {
       await action();
+      form?.reset();
       await refresh();
     } catch (requestError: unknown) {
-      setError(requestError instanceof Error ? requestError.message : "The QC operation could not be saved.");
+      setError(extractErrorMessage(requestError, "The QC operation could not be saved."));
     } finally {
       setBusy(false);
     }
@@ -277,12 +288,13 @@ export function QcModulePage() {
 
   const createOrder = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    const form = event.currentTarget;
     const body = {
       externalOrderId: formString(event, "externalOrderId"),
       locationRef: formString(event, "locationRef"),
       totalAmount: formString(event, "totalAmount")
     };
-    void perform(() => apiClient!.post!("/qc/orders", body));
+    void perform(() => apiClient!.post!("/qc/orders", body), form);
   };
 
   const updateOrder = (orderId: string, status: string) =>
@@ -290,34 +302,38 @@ export function QcModulePage() {
 
   const createPicker = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    const form = event.currentTarget;
     const body = {
       employeeRef: formString(event, "employeeRef"),
       displayName: formString(event, "displayName")
     };
-    void perform(() => apiClient!.post!("/qc/pickers", body));
+    void perform(() => apiClient!.post!("/qc/pickers", body), form);
   };
 
   const assignPicker = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    const form = event.currentTarget;
     const body = {
       orderId: formString(event, "orderId"),
       pickerId: formString(event, "pickerId")
     };
-    void perform(() => apiClient!.post!("/qc/assignments", body));
+    void perform(() => apiClient!.post!("/qc/assignments", body), form);
   };
 
   const createCashSession = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    const form = event.currentTarget;
     const body = {
       locationRef: formString(event, "locationRef"),
       businessDate: formString(event, "businessDate"),
       openingFloat: formString(event, "openingFloat")
     };
-    void perform(() => apiClient!.post!("/qc/cash-sessions", body));
+    void perform(() => apiClient!.post!("/qc/cash-sessions", body), form);
   };
 
   const createCashEntry = (event: FormEvent<HTMLFormElement>, sessionId: string) => {
     event.preventDefault();
+    const form = event.currentTarget;
     const orderId = formString(event, "orderId");
     const body = {
       entryType: formString(event, "entryType"),
@@ -325,13 +341,14 @@ export function QcModulePage() {
       reference: formString(event, "reference"),
       ...(orderId ? { orderId } : {})
     };
-    void perform(() => apiClient!.post!(`/qc/cash-sessions/${sessionId}/entries`, body));
+    void perform(() => apiClient!.post!(`/qc/cash-sessions/${sessionId}/entries`, body), form);
   };
 
   const closeCashSession = (event: FormEvent<HTMLFormElement>, sessionId: string) => {
     event.preventDefault();
+    const form = event.currentTarget;
     const body = { countedCash: formString(event, "countedCash") };
-    void perform(() => apiClient!.post!(`/qc/cash-sessions/${sessionId}/close`, body));
+    void perform(() => apiClient!.post!(`/qc/cash-sessions/${sessionId}/close`, body), form);
   };
 
   if (!canRead) {

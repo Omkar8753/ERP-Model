@@ -1502,6 +1502,13 @@
   object-position: center;
 }
 
+.branded-login__brand-logo--light-surface {
+  padding: 3px;
+  border: 1px solid rgba(226, 232, 240, 0.9);
+  border-radius: 8px;
+  background: #fff;
+}
+
 .branded-login__brand-copy small {
   color: var(--company-hero-muted, rgba(255, 255, 255, 0.64));
 }

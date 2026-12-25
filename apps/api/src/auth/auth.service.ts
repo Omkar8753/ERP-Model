@@ -5,6 +5,7 @@ import { compare, hash } from "bcryptjs";
 import { createHash, randomBytes, randomUUID } from "node:crypto";
 import { MailService } from "../mail/mail.service";
 import { PrismaService } from "../prisma/prisma.service";
+import type { CompanyDomainType } from "@erp/types";
 import {
   PASSWORD_LOCK_DURATION_MS,
   PASSWORD_LOCK_THRESHOLD,
@@ -177,6 +178,13 @@ export class AuthService {
     companyId: string;
     companySlug: string;
     companyName: string;
+    domainType: CompanyDomainType;
+    logoUrl: string | null;
+    primaryColor: string;
+    secondaryColor: string;
+    accentColor: string;
+    portalTitle: string;
+    tagline: string | null;
     roles: Array<{ name: string; companyId: string | null; companyName: string | null }>;
   }> {
     const [user, company] = await Promise.all([
@@ -199,7 +207,19 @@ export class AuthService {
       }),
       this.prisma.company.findUnique({
         where: { id: companyId },
-        select: { id: true, slug: true, name: true, isActive: true }
+        select: {
+          id: true,
+          slug: true,
+          name: true,
+          isActive: true,
+          domainType: true,
+          logoUrl: true,
+          primaryColor: true,
+          secondaryColor: true,
+          accentColor: true,
+          portalTitle: true,
+          tagline: true
+        }
       })
     ]);
     const memberships = user?.userRoles.filter(
@@ -217,6 +237,13 @@ export class AuthService {
       companyId: company.id,
       companySlug: company.slug,
       companyName: company.name,
+      domainType: company.domainType,
+      logoUrl: company.logoUrl,
+      primaryColor: company.primaryColor,
+      secondaryColor: company.secondaryColor,
+      accentColor: company.accentColor,
+      portalTitle: company.portalTitle,
+      tagline: company.tagline,
       roles: memberships.map((assignment) => ({
         name: assignment.role.name,
         companyId,

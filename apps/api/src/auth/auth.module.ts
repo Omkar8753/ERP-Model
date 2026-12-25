@@ -8,6 +8,7 @@ import { AuthService } from "./auth.service";
 import { JwtAuthGuard } from "./jwt-auth.guard";
 import { JwtStrategy } from "./jwt.strategy";
 import { PermissionsGuard } from "./permissions.guard";
+import { DomainTypeGuard } from "./domain-type.guard";
 
 @Module({
   imports: [
@@ -19,7 +20,7 @@ import { PermissionsGuard } from "./permissions.guard";
     })
   ],
   controllers: [AuthController],
-  providers: [AuthService, JwtStrategy, JwtAuthGuard, PermissionsGuard],
-  exports: [JwtAuthGuard, PermissionsGuard]
+  providers: [AuthService, JwtStrategy, JwtAuthGuard, PermissionsGuard, DomainTypeGuard],
+  exports: [JwtAuthGuard, PermissionsGuard, DomainTypeGuard]
 })
 export class AuthModule {}

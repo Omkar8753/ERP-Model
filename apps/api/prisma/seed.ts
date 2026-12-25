@@ -1,13 +1,29 @@
 import { PrismaClient } from "@prisma/client";
 import { compare, hash } from "bcryptjs";
+import {
+  COMPANY_DOMAIN_TYPES,
+  getSeededCompanyBrandAsset,
+  type CompanyDomainType
+} from "@erp/types";
 
 const prisma = new PrismaClient();
 
 interface SeedCompany {
   name: string;
   slug: string;
+  domainType: CompanyDomainType;
   email: string;
   password: string;
+  logoUrl?: string | null;
+  primaryColor?: string;
+  secondaryColor?: string;
+  accentColor?: string;
+  portalTitle?: string;
+  tagline?: string | null;
+}
+
+function isCompanyDomainType(value: unknown): value is CompanyDomainType {
+  return COMPANY_DOMAIN_TYPES.some((domainType) => domainType === value);
 }
 
 const permissionKeys = [
@@ -47,7 +63,16 @@ const permissionKeys = [
   "role.export",
   "role.manage",
   "audit.read",
-  "audit.export"
+  "audit.export",
+  "qc.orders.read",
+  "qc.orders.create",
+  "qc.orders.update",
+  "qc.pickers.read",
+  "qc.pickers.create",
+  "qc.pickers.update",
+  "qc.cash.read",
+  "qc.cash.create",
+  "qc.cash.update"
 ];
 
 function readCompanies(): SeedCompany[] {
@@ -75,10 +100,11 @@ function readCompanies(): SeedCompany[] {
     if (
       typeof company.name !== "string" ||
       typeof company.slug !== "string" ||
+      !isCompanyDomainType(company.domainType) ||
       typeof company.email !== "string" ||
       typeof company.password !== "string"
     ) {
-      throw new Error(`SEED_COMPANIES_JSON entry ${index + 1} needs name, slug, email, and password strings.`);
+      throw new Error(`SEED_COMPANIES_JSON entry ${index + 1} needs name, slug, domainType, email, and password strings.`);
     }
 
     const name = company.name.trim();
@@ -94,7 +120,28 @@ function readCompanies(): SeedCompany[] {
       throw new Error(`SEED_COMPANIES_JSON entry ${index + 1} password must contain at least 12 characters.`);
     }
 
-    return { name, slug, email, password: company.password };
+    const optionalString = (key: string): string | null | undefined => {
+      const value = company[key];
+      if (value === undefined || value === null) return value;
+      if (typeof value !== "string") {
+        throw new Error(`SEED_COMPANIES_JSON entry ${index + 1} field ${key} must be a string.`);
+      }
+      return value.trim();
+    };
+
+    return {
+      name,
+      slug,
+      domainType: company.domainType,
+      email,
+      password: company.password,
+      logoUrl: optionalString("logoUrl"),
+      primaryColor: optionalString("primaryColor") ?? undefined,
+      secondaryColor: optionalString("secondaryColor") ?? undefined,
+      accentColor: optionalString("accentColor") ?? undefined,
+      portalTitle: optionalString("portalTitle") ?? undefined,
+      tagline: optionalString("tagline")
+    };
   });
 
   if (new Set(companies.map(({ slug }) => slug)).size !== companies.length) {
@@ -124,11 +171,33 @@ async function seed(): Promise<void> {
   );
 
   for (const [index, companyInput] of companies.entries()) {
+    const logoUrl =
+      getSeededCompanyBrandAsset(companyInput.slug)?.logoUrl ?? companyInput.logoUrl;
     await prisma.$transaction(async (transaction) => {
       const company = await transaction.company.upsert({
         where: { slug: companyInput.slug },
-        create: { name: companyInput.name, slug: companyInput.slug },
-        update: { name: companyInput.name, isActive: true }
+        create: {
+          name: companyInput.name,
+          slug: companyInput.slug,
+          domainType: companyInput.domainType,
+          logoUrl,
+          primaryColor: companyInput.primaryColor,
+          secondaryColor: companyInput.secondaryColor,
+          accentColor: companyInput.accentColor,
+          portalTitle: companyInput.portalTitle,
+          tagline: companyInput.tagline
+        },
+        update: {
+          name: companyInput.name,
+          domainType: companyInput.domainType,
+          logoUrl,
+          primaryColor: companyInput.primaryColor,
+          secondaryColor: companyInput.secondaryColor,
+          accentColor: companyInput.accentColor,
+          portalTitle: companyInput.portalTitle,
+          tagline: companyInput.tagline,
+          isActive: true
+        }
       });
       const role = await transaction.role.upsert({
         where: { companyId_name: { companyId: company.id, name: "Super Admin" } },

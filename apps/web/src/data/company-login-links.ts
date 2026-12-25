@@ -1,4 +1,5 @@
 import { Building2, Landmark, PackageCheck, Truck, type LucideIcon } from "lucide-react";
+import { getSeededCompanyBrandAsset } from "@erp/types";
 
 export interface CompanyLoginConfig {
   slug: string;
@@ -65,7 +66,7 @@ export const companyLoginLinks: CompanyLoginConfig[] = [
   {
     slug: "reliance-retail",
     name: "Reliance Retail",
-    logoUrl: "/brands/Reliance-Retail-Logo.png",
+    logoUrl: getSeededCompanyBrandAsset("reliance-retail")?.logoUrl,
     heroImageUrl: "/brands/Reliance-Retail-Hero-Section-Login-Page.png",
     primaryColor: "#df1e32",
     accentColor: "#03339f",
@@ -105,7 +106,7 @@ export const companyLoginLinks: CompanyLoginConfig[] = [
   {
     slug: "icici-bank",
     name: "ICICI Bank",
-    logoUrl: "/brands/ICICI-Logo.png",
+    logoUrl: getSeededCompanyBrandAsset("icici-bank")?.logoUrl,
     heroImageUrl: "/brands/ICICI-Bank-Hero-Section-Login-Page.png",
     primaryColor: "#ea7122",
     accentColor: "#a72d2a",
@@ -145,7 +146,7 @@ export const companyLoginLinks: CompanyLoginConfig[] = [
   {
     slug: "blinkit",
     name: "Blinkit",
-    logoUrl: "/brands/Blinkit-Logo.png",
+    logoUrl: getSeededCompanyBrandAsset("blinkit")?.logoUrl,
     heroImageUrl: "/brands/Blinkit-Hero-Section-Login-Page.png",
     primaryColor: "#2b8a15",
     accentColor: "#f7cb46",
@@ -191,7 +192,7 @@ export const companyLoginLinks: CompanyLoginConfig[] = [
   {
     slug: "xpressbees",
     name: "Xpressbees",
-    logoUrl: "/brands/Xpress-Bees-Logo.png",
+    logoUrl: getSeededCompanyBrandAsset("xpressbees")?.logoUrl,
     heroImageUrl: "/brands/Xpress-Bees-Hero-Section-Login-page.png",
     primaryColor: "#f16628",
     accentColor: "#f16628",

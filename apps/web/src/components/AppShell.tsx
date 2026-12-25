@@ -1,9 +1,12 @@
 import { useEffect, useState } from "react";
+import type { CSSProperties } from "react";
 import { NavLink, Outlet, useNavigate } from "react-router-dom";
 import { Building2, ChevronDown, LayoutDashboard, LogOut, Menu, Moon, PanelLeftClose, PanelLeftOpen, Sun, X } from "lucide-react";
 import api from "../lib/api";
+import { resolveCompanyLogoUrl } from "@erp/types";
 import { useAuthStore } from "../stores/auth-store";
 import type { DashboardSummary } from "../types/dashboard";
+import { DOMAIN_WORKSPACE_REGISTRY } from "../workspaces/registry";
 
 export function AppShell() {
   const { user, clearUser } = useAuthStore();
@@ -23,6 +26,11 @@ export function AppShell() {
   }, [darkMode]);
 
   useEffect(() => {
+    if (user?.domainType === "QUICK_COMMERCE_QC") {
+      setSummaryLoading(false);
+      return;
+    }
+
     let active = true;
     api.get<DashboardSummary>("/dashboard/summary")
       .then(({ data }) => {
@@ -40,7 +48,7 @@ export function AppShell() {
     return () => {
       active = false;
     };
-  }, []);
+  }, [user?.domainType]);
 
   async function logout() {
     setLogoutError("");
@@ -55,9 +63,17 @@ export function AppShell() {
 
   const companies = summary?.companies ?? [];
   const selectedName = companies.find((company) => company.id === selectedCompany)?.name;
+  const homePath = user ? DOMAIN_WORKSPACE_REGISTRY[user.domainType].defaultPath : "/";
+  const homeLabel = user ? DOMAIN_WORKSPACE_REGISTRY[user.domainType].label : "Overview";
+  const logoUrl = resolveCompanyLogoUrl(user?.companySlug, user?.logoUrl);
+  const brandStyles = {
+    "--brand-primary": user?.primaryColor || "#1d4ed8",
+    "--brand-secondary": user?.secondaryColor || "#0f172a",
+    "--brand-accent": user?.accentColor || "#0284c7"
+  } as CSSProperties;
 
   return (
-    <div className="min-h-screen bg-canvas text-ink dark:bg-slate-950 dark:text-slate-100">
+    <div className="min-h-screen bg-canvas text-ink dark:bg-slate-950 dark:text-slate-100" style={brandStyles}>
       {sidebarOpen && (
         <button
           aria-label="Close navigation"
@@ -74,12 +90,19 @@ export function AppShell() {
       >
         <div className={`flex h-[76px] items-center justify-between border-b border-slate-100 dark:border-slate-800 ${sidebarCollapsed ? "px-5" : "px-6"}`}>
           <div className="flex items-center gap-3">
-            <span className="grid h-10 w-10 place-items-center rounded-xl bg-brand-600 text-white">
-              <Building2 size={21} />
+            <span
+              className={`grid h-10 w-10 place-items-center overflow-hidden rounded-xl ${
+                logoUrl ? "border border-slate-200 bg-white" : "text-white"
+              }`}
+              style={logoUrl ? undefined : { backgroundColor: "var(--brand-primary)" }}
+            >
+              {logoUrl
+                ? <img className="h-full w-full object-contain p-1" src={logoUrl} alt="" />
+                : <Building2 size={21} />}
             </span>
             <div className={sidebarCollapsed ? "hidden" : ""}>
-              <p className="font-semibold tracking-tight">ERP System</p>
-              <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-slate-400">ERP workspace</p>
+              <p className="font-semibold tracking-tight">{user?.portalTitle ?? "ERP System"}</p>
+              <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-slate-400">{user?.companyName ?? "ERP workspace"}</p>
             </div>
           </div>
           <button className="rounded-lg p-2 text-slate-500 lg:hidden" onClick={() => setSidebarOpen(false)} aria-label="Close sidebar">
@@ -89,7 +112,7 @@ export function AppShell() {
         <nav className="flex-1 px-4 py-6">
           {!sidebarCollapsed && <p className="mb-3 px-3 text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-400">Workspace</p>}
           <NavLink
-            to="/"
+            to={homePath}
             end
             onClick={() => setSidebarOpen(false)}
             className={({ isActive }) =>
@@ -97,21 +120,27 @@ export function AppShell() {
                 sidebarCollapsed ? "justify-center" : ""
               } ${
                 isActive
-                  ? "bg-brand-50 text-brand-700 dark:bg-brand-500/10 dark:text-brand-300"
+                  ? "font-semibold"
                   : "text-slate-600 hover:bg-slate-50 dark:text-slate-300 dark:hover:bg-slate-800"
               }`
             }
+            style={({ isActive }) => isActive ? {
+              color: "var(--brand-primary)",
+              backgroundColor: "color-mix(in srgb, var(--brand-primary) 10%, transparent)"
+            } : undefined}
           >
             <LayoutDashboard size={18} />
-            {!sidebarCollapsed && "Overview"}
+            {!sidebarCollapsed && homeLabel}
           </NavLink>
         </nav>
-        {!sidebarCollapsed && <div className="m-4 rounded-2xl bg-slate-50 p-4 dark:bg-slate-800/70">
-          <p className="text-xs font-semibold text-slate-700 dark:text-slate-200">Phase 1 foundation</p>
-          <p className="mt-1 text-xs leading-5 text-slate-500 dark:text-slate-400">
-            Company, branch, and access metrics are loaded from your workspace.
-          </p>
-        </div>}
+        {!sidebarCollapsed && user?.domainType !== "QUICK_COMMERCE_QC" && (
+          <div className="m-4 rounded-2xl bg-slate-50 p-4 dark:bg-slate-800/70">
+            <p className="text-xs font-semibold text-slate-700 dark:text-slate-200">Workspace foundation</p>
+            <p className="mt-1 text-xs leading-5 text-slate-500 dark:text-slate-400">
+              Industry modules are isolated by the tenant domain.
+            </p>
+          </div>
+        )}
       </aside>
 
       <div className={sidebarCollapsed ? "lg:pl-20" : "lg:pl-64"}>
@@ -128,21 +157,25 @@ export function AppShell() {
             <div className="truncate text-sm font-semibold">Overview</div>
           </div>
           <div className="flex items-center gap-2 sm:gap-4">
-            <label className="relative min-w-28 sm:min-w-36">
-              <Building2 className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" size={16} />
-              <select
-                aria-label="Company"
-                value={selectedCompany}
-                onChange={(event) => setSelectedCompany(event.target.value)}
-                className="max-w-[120px] appearance-none rounded-xl border border-slate-200 bg-white py-2.5 pl-8 pr-7 text-xs text-slate-700 outline-none focus:border-brand-500 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 sm:max-w-52 sm:pl-9 sm:pr-9 sm:text-sm"
-              >
-                {companies.map((company) => (
-                  <option value={company.id} key={company.id}>{company.name}</option>
-                ))}
-                {companies.length === 0 && <option value="">No company access</option>}
-              </select>
-              <ChevronDown className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-slate-400" size={14} />
-            </label>
+            {user?.domainType === "QUICK_COMMERCE_QC" ? (
+              <span className="max-w-40 truncate text-sm font-medium text-slate-700 dark:text-slate-200">{user.companyName}</span>
+            ) : (
+              <label className="relative min-w-28 sm:min-w-36">
+                <Building2 className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" size={16} />
+                <select
+                  aria-label="Company"
+                  value={selectedCompany}
+                  onChange={(event) => setSelectedCompany(event.target.value)}
+                  className="max-w-[120px] appearance-none rounded-xl border border-slate-200 bg-white py-2.5 pl-8 pr-7 text-xs text-slate-700 outline-none focus:border-brand-500 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 sm:max-w-52 sm:pl-9 sm:pr-9 sm:text-sm"
+                >
+                  {companies.map((company) => (
+                    <option value={company.id} key={company.id}>{company.name}</option>
+                  ))}
+                  {companies.length === 0 && <option value="">No company access</option>}
+                </select>
+                <ChevronDown className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-slate-400" size={14} />
+              </label>
+            )}
             <button
               onClick={() => setDarkMode((current) => !current)}
               className="rounded-xl border border-slate-200 p-2.5 text-slate-500 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"

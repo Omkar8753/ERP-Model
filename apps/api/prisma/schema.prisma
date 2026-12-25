@@ -7,20 +7,73 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
+enum DomainType {
+  BANKING
+  RETAIL
+  QUICK_COMMERCE_QC
+  LOGISTICS
+}
+
+enum QcOrderStatus {
+  PLACED
+  ACCEPTED
+  PICKING
+  READY
+  DISPATCHED
+  DELIVERED
+  CANCELLED
+}
+
+enum QcPickerStatus {
+  AVAILABLE
+  ON_ORDER
+  OFFLINE
+}
+
+enum QcPickerAssignmentStatus {
+  ASSIGNED
+  PICKING
+  COMPLETED
+  CANCELLED
+}
+
+enum QcCashSessionStatus {
+  OPEN
+  CLOSED
+  RECONCILED
+}
+
+enum QcCashEntryType {
+  COLLECTION
+  RIDER_SUBMISSION
+  REFUND
+  ADJUSTMENT
+}
+
 model Company {
-  id          String       @id @default(uuid()) @db.Uuid
-  name        String
-  slug        String       @unique
-  legalName   String?
-  taxId       String?
-  isActive    Boolean      @default(true)
-  createdAt   DateTime     @default(now())
-  updatedAt   DateTime     @updatedAt
-  branches    Branch[]
-  departments Department[]
-  roles       Role[]
-  userRoles   UserRole[]
-  auditLogs   AuditLog[]
+  id             String          @id @default(uuid()) @db.Uuid
+  name           String
+  slug           String          @unique
+  domainType     DomainType      @default(RETAIL)
+  logoUrl        String?
+  primaryColor   String          @default("#1f4ed8")
+  secondaryColor String          @default("#172a3f")
+  accentColor    String          @default("#d7a15c")
+  portalTitle    String          @default("ERP Workspace")
+  tagline        String?
+  legalName      String?
+  taxId          String?
+  isActive       Boolean         @default(true)
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+  branches       Branch[]
+  departments    Department[]
+  roles          Role[]
+  userRoles      UserRole[]
+  auditLogs      AuditLog[]
+  qcOrders       QcOrder[]
+  qcPickers      QcPicker[]
+  qcCashSessions QcCashSession[]
 
   @@index([isActive])
 }
@@ -37,6 +90,7 @@ model Branch {
   departments Department[]
 
   @@unique([companyId, code])
+  @@unique([companyId, id])
   @@index([companyId, isActive])
 }
 
@@ -49,26 +103,26 @@ model Department {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
   company   Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
-  branch    Branch?  @relation(fields: [branchId], references: [id], onDelete: SetNull)
+  branch    Branch?  @relation(fields: [companyId, branchId], references: [companyId, id], onDelete: Restrict)
 
   @@unique([companyId, code])
   @@index([companyId, branchId])
 }
 
 model User {
-  id                  String         @id @default(uuid()) @db.Uuid
-  email               String         @unique
+  id                  String               @id @default(uuid()) @db.Uuid
+  email               String               @unique
   passwordHash        String
   displayName         String
-  isActive            Boolean        @default(true)
-  mustChangePassword  Boolean        @default(false)
-  failedLoginAttempts Int            @default(0)
+  isActive            Boolean              @default(true)
+  mustChangePassword  Boolean              @default(false)
+  failedLoginAttempts Int                  @default(0)
   lockedUntil         DateTime?
-  createdAt           DateTime       @default(now())
-  updatedAt           DateTime       @updatedAt
+  createdAt           DateTime             @default(now())
+  updatedAt           DateTime             @updatedAt
   userRoles           UserRole[]
   refreshTokens       RefreshToken[]
-  passwordResets  PasswordResetToken[]
+  passwordResets      PasswordResetToken[]
   auditLogs           AuditLog[]
 
   @@index([isActive, lockedUntil])
@@ -159,4 +213,105 @@ model AuditLog {
   @@index([companyId, createdAt])
   @@index([actorId, createdAt])
   @@index([entityType, entityId])
+}
+
+model QcOrder {
+  id              String               @id @default(uuid()) @db.Uuid
+  companyId       String               @db.Uuid
+  externalOrderId String
+  locationRef     String
+  status          QcOrderStatus        @default(PLACED)
+  currency        String               @default("INR") @db.Char(3)
+  totalAmount     Decimal              @db.Decimal(12, 2)
+  placedAt        DateTime             @default(now())
+  createdAt       DateTime             @default(now())
+  updatedAt       DateTime             @updatedAt
+  company         Company              @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  assignments     QcPickerAssignment[]
+  cashEntries     QcCashEntry[]
+
+  @@unique([companyId, id])
+  @@unique([companyId, externalOrderId])
+  @@index([companyId])
+  @@index([companyId, status, placedAt])
+  @@index([companyId, locationRef, placedAt])
+}
+
+model QcPicker {
+  id          String               @id @default(uuid()) @db.Uuid
+  companyId   String               @db.Uuid
+  employeeRef String
+  displayName String
+  status      QcPickerStatus       @default(AVAILABLE)
+  createdAt   DateTime             @default(now())
+  updatedAt   DateTime             @updatedAt
+  company     Company              @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  assignments QcPickerAssignment[]
+
+  @@unique([companyId, id])
+  @@unique([companyId, employeeRef])
+  @@index([companyId])
+  @@index([companyId, status])
+}
+
+model QcPickerAssignment {
+  id          String                   @id @default(uuid()) @db.Uuid
+  companyId   String                   @db.Uuid
+  orderId     String                   @db.Uuid
+  pickerId    String                   @db.Uuid
+  status      QcPickerAssignmentStatus @default(ASSIGNED)
+  assignedAt  DateTime                 @default(now())
+  completedAt DateTime?
+  createdAt   DateTime                 @default(now())
+  updatedAt   DateTime                 @updatedAt
+  order       QcOrder                  @relation(fields: [companyId, orderId], references: [companyId, id], onDelete: Cascade)
+  picker      QcPicker                 @relation(fields: [companyId, pickerId], references: [companyId, id], onDelete: Cascade)
+
+  @@unique([companyId, id])
+  @@index([companyId])
+  @@index([companyId, orderId, assignedAt])
+  @@index([companyId, pickerId, status])
+}
+
+model QcCashSession {
+  id           String              @id @default(uuid()) @db.Uuid
+  companyId    String              @db.Uuid
+  locationRef  String
+  businessDate DateTime            @db.Date
+  currency     String              @default("INR") @db.Char(3)
+  openingFloat Decimal             @db.Decimal(12, 2)
+  expectedCash Decimal             @default(0) @db.Decimal(12, 2)
+  countedCash  Decimal?            @db.Decimal(12, 2)
+  variance     Decimal?            @db.Decimal(12, 2)
+  status       QcCashSessionStatus @default(OPEN)
+  openedAt     DateTime            @default(now())
+  closedAt     DateTime?
+  createdAt    DateTime            @default(now())
+  updatedAt    DateTime            @updatedAt
+  company      Company             @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  entries      QcCashEntry[]
+
+  @@unique([companyId, id])
+  @@unique([companyId, locationRef, businessDate])
+  @@index([companyId])
+  @@index([companyId, status, businessDate])
+}
+
+model QcCashEntry {
+  id        String          @id @default(uuid()) @db.Uuid
+  companyId String          @db.Uuid
+  sessionId String          @db.Uuid
+  orderId   String?         @db.Uuid
+  entryType QcCashEntryType
+  amount    Decimal         @db.Decimal(12, 2)
+  reference String?
+  note      String?
+  createdAt DateTime        @default(now())
+  session   QcCashSession   @relation(fields: [companyId, sessionId], references: [companyId, id], onDelete: Cascade)
+  order     QcOrder?        @relation(fields: [companyId, orderId], references: [companyId, id], onDelete: Restrict)
+
+  @@unique([companyId, id])
+  @@index([companyId])
+  @@index([companyId, sessionId, createdAt])
+  @@index([companyId, orderId])
 }

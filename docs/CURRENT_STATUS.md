@@ -1,38 +1,30 @@
 # Current project status
 
-Last verified: 2026-12-07.
+Last verified: 2026-12-25.
 
 ## What exists
 
 - npm workspaces for the NestJS API, React/Vite web app, shared types, and shared utilities.
-- PostgreSQL 16 via Docker Compose and a Prisma schema/migration for companies, branches, departments, users, roles, permissions, sessions, password resets, and audit records.
-- Cookie-based authentication with bcrypt password hashing, failed-login lockout, refresh-token rotation, password reset, and forced first-login password changes.
-- A protected dashboard showing database-backed company, branch, and role-assignment counts.
-- Development tests for authentication/permissions and browser flows for login and password recovery.
+- PostgreSQL 16 as the sole database, accessed through Prisma. Four migrations cover the base schema, company slugs, domain/branding, and QC operations.
+- Cookie-based authentication, refresh-token rotation persisted in PostgreSQL, password recovery, company membership checks, RBAC, and application-level domain checks.
+- Public tenant branding endpoint, protected QC workspace-context endpoint, and a lazy-loaded frontend registry for Banking, Retail, Logistics, and Quick Commerce QC.
+- A PostgreSQL `AuditLog` table with QC order, picker assignment, and cash-session mutations recorded transactionally.
 
 ## Verified checks
 
-- PostgreSQL container reported healthy.
-- Prisma reported one migration applied and the database schema up to date.
+- The QC operations migration applied successfully; Prisma schema validation passed.
 - API and web TypeScript checks passed.
-- API unit tests passed (2 suites, 8 tests before Phase 1 hardening).
-- Web browser tests passed (3 tests before Phase 1 hardening).
-- API and web builds passed.
-- Running API returned 401 for unauthenticated protected routes and 200 for Swagger docs.
-- Running web server returned 200 for the login route.
+- API and browser tests include tenant-scoped QC operations, transactional audit writes, and QC order/audit UI flow.
+- Web production build passed. It reports dependency-comment and main-chunk-size warnings.
+- Unauthenticated QC workspace-context requests return 401; API docs and local login routes return 200.
 
-The browser tests mock API responses. They do not prove that login, refresh, SMTP, or dashboard operations work end-to-end against the live database.
+## Tenant isolation and current gaps
 
-## Known scope and gaps
+- Dashboard and QC workspace queries validate the authenticated company and membership. QC additionally checks the `QUICK_COMMERCE_QC` domain.
+- PostgreSQL RLS is not configured. New tenant-owned tables must require `companyId`, validate same-company relationships, use company-prefixed indexes/uniques, and be protected by the existing application-level guards.
+- QC order, picker, cash-session, and audit APIs/tables are implemented. QC Reports and Service screens remain explicitly labeled as not connected to live data; Banking/Retail/Logistics panels currently use local sample data.
+- No MongoDB, Mongoose, or secondary database is configured or used by `apps/api` or `apps/web`.
+- No company/branch CRUD endpoints or user/role administration UI/API.
+- SMTP is environment-configured; password-reset email delivery depends on local SMTP settings.
 
-- No company/branch CRUD endpoints or management screens.
-- No complete tenant-context enforcement or PostgreSQL row-level security.
-- Permission guard exists but is not yet applied to business-management routes.
-- No users/roles administration UI or API.
-- No inventory, purchasing, sales, accounting, tax, HR, payroll, or reporting workflows.
-- SMTP is not configured in the local environment, so password-reset email delivery is unverified.
-- Logout removes refresh sessions and clears cookies; an already-issued access token remains valid until its short expiry.
-
-## Next gate
-
-Phase 2 should start with explicit company membership and active-company context, backed by authorization tests. Then add company and branch CRUD, followed by user/role administration. Keep all schema changes additive and review generated migrations before applying them.
+See `docs/ARCHITECTURE.md` for the applied QC schema, migration, guarded endpoints, company-scoped relationships, and transactional audit design.

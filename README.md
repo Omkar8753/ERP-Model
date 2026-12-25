@@ -1,6 +1,6 @@
 # ERP-Model
 
-A multi-company ERP monorepo. The first implementation milestone provides the application foundation, PostgreSQL/Prisma setup, cookie-based authentication, authorization primitives, and a protected dashboard shell. Further ERP modules are intentionally staged rather than represented as nonfunctional demos.
+A multi-company ERP monorepo. PostgreSQL is its sole database, accessed through Prisma. The first implementation milestone provides the application foundation, cookie-based authentication, authorization primitives, and a protected dashboard shell. Further ERP modules are intentionally staged rather than represented as nonfunctional demos.
 
 See the [implementation plan](./docs/implementation-plan.md) for phase gates and scope.
 
@@ -34,7 +34,19 @@ The company picker is available at <http://localhost:5173/login>. Each example t
 - [Blinkit](http://localhost:5173/login/blinkit) — `/login/blinkit`
 - [Xpressbees](http://localhost:5173/login/xpressbees) — `/login/xpressbees`
 
-These are example tenant labels with neutral, locally rendered artwork; no official logos or company assets are used. The company registry and reusable login page live under `apps/web/src/data`, `apps/web/src/components`, and `apps/web/src/pages`. The shared brand stylesheet is scoped to its picker or active company root, and the per-company palette/copy comes from the typed registry.
+These are example tenant labels with local brand artwork. The company registry and reusable login page live under `apps/web/src/data`, `apps/web/src/components`, and `apps/web/src/pages`. The shared brand stylesheet is scoped to its picker or active company root; tenant logo and palette values are loaded from the public branding API.
+
+### Industry workspaces and tenant branding
+
+Each `Company` stores an independent `domainType` (`BANKING`, `RETAIL`, `QUICK_COMMERCE_QC`, or `LOGISTICS`) and tenant branding (`logoUrl`, colors, `portalTitle`, and `tagline`). The public `GET /api/v1/tenants/:slug/branding` response contains only those non-sensitive fields plus the domain type. Authenticated `/auth/me` responses carry the same branding, and the default workspace resolver uses `domainType`, never a company slug. Quick Commerce QC tenants open the QC workspace; other domain types do not match its frontend or API domain guard.
+
+The four example tenants share one canonical logo-asset map keyed by company slug. The seed and frontend use it as the fixed logo mapping for those tenants; other tenants continue to use their configured `logoUrl`, so logo defaults are not inferred from `domainType`.
+
+The frontend registry at `apps/web/src/workspaces/registry.tsx` lazy-loads the Banking, Retail, Logistics, or shared QC workspace from the authenticated domain type. Every workspace receives the authenticated `companyId`, exact `domainType`, tenant branding with domain defaults, and any permissions present on the authenticated user; missing permission data is treated as an empty (read-only) set. A direct route to another domain shows a 403 view with a link back to the authenticated tenant's workspace. The three supplied Banking/Retail/Logistics panels retain their included local sample-data mode; corresponding operational API endpoints are not part of this integration.
+
+The QC route uses the ERP shell, ERP cookie/JWT session, company membership verification, `PermissionsGuard`, and a database-backed domain guard. `GET /api/v1/qc/workspace` returns the authenticated tenant's branding and granted permissions. QC order, picker assignment, cash-session, and audit-log APIs use PostgreSQL and scope every query and mutation to that verified `companyId`; each mutation and its audit record commit in one transaction. See `docs/ARCHITECTURE.md` for the data model and route details. Reports and Service remain explicitly labeled as not connected to live data.
+
+When adding a tenant, provision its `domainType` and branding values in the tenant configuration or seed input; do not infer workspace type from the slug. Adding another `QUICK_COMMERCE_QC` tenant reuses the same QC workspace and requires no duplicated panel.
 
 The URL slug is only a requested tenant. `POST /api/v1/auth/login` resolves it against an active `Company.slug` and requires an explicit `UserRole.companyId` membership before setting the existing HTTP-only cookies. The signed access and refresh tokens carry the resolved company ID; refresh, `/auth/me`, permission checks, password change, and the dashboard re-check or use that server-verified context. A browser-provided slug or `X-Company-ID` header cannot grant access.
 
@@ -44,7 +56,7 @@ For production custom domains, map the trusted request hostname to a company on 
 
 ### Tenant-security boundary
 
-This integration binds authentication, role evaluation, and the current dashboard summary to one verified company membership. It does not yet implement PostgreSQL row-level security or tenant-scoped access for future ERP module tables. Before adding business records for multiple tenants, apply the product plan's shared-schema tenant isolation/RLS design and add cross-tenant tests for every read and write path. Platform-wide administration also needs a distinct authorization path rather than a tenant employee session.
+Authentication, role evaluation, dashboard reads, and the QC workspace context use verified company membership and application-level tenant checks. PostgreSQL row-level security is not enabled. Each future tenant-owned table must require `companyId`; queries and mutations must derive the active company from the authenticated request, validate tenant-owned relationships, and have cross-tenant authorization tests. Platform-wide administration needs a distinct authorization path rather than a tenant employee session.
 
 The API reads `.env` from the monorepo root. Do not commit `.env` or use development credentials in a deployed environment.
 To enable password recovery, also configure `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, and `SMTP_FROM`. The reset endpoint is unavailable until SMTP is configured; it does not expose a reset token in the API response.

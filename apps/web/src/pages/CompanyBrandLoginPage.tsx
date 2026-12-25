@@ -1,33 +1,144 @@
-import { type CSSProperties, useEffect } from "react";
-import { ArrowLeft, ArrowUpRight, ShieldCheck } from "lucide-react";
+import { type CSSProperties, useEffect, useState } from "react";
+import { ArrowLeft, ArrowUpRight, Building2, ShieldCheck } from "lucide-react";
+import axios from "axios";
 import { Link, Navigate, useParams } from "react-router-dom";
+import type { CompanyDomainType, TenantBranding } from "@erp/types";
+import {
+  DOMAIN_TYPE_LABELS,
+  getSeededCompanyBrandAsset,
+  resolveCompanyLogoUrl
+} from "@erp/types";
 import { CompanyLoginForm } from "../components/CompanyLoginForm";
-import { getCompanyLoginLink } from "../data/company-login-links";
+import { getCompanyLoginLink, type CompanyLoginConfig } from "../data/company-login-links";
+import api from "../lib/api";
 import "../styles/company-login.css";
+
+function makeDefaultCompanyConfig(domainType: CompanyDomainType, name: string): CompanyLoginConfig {
+  const category = DOMAIN_TYPE_LABELS[domainType];
+  const initials = name
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0]?.toUpperCase() ?? "")
+    .join("");
+
+  return {
+    slug: "",
+    name,
+    category,
+    initials,
+    icon: Building2,
+    tone: "bg-slate-50 text-slate-700",
+    eyebrow: "Employee workspace",
+    headline: "Your workspace, ready.",
+    description: "Sign in with your organization account to continue.",
+    workspaceHint: category,
+    theme: {
+      primary: "#1f4ed8",
+      ink: "#172a3f",
+      accent: "#d7a15c",
+      surface: "#f8fafc",
+      soft: "#e2e8f0"
+    }
+  };
+}
 
 export function CompanyBrandLoginPage() {
   const { companySlug } = useParams();
-  const company = getCompanyLoginLink(companySlug);
+  const configuredCompany = getCompanyLoginLink(companySlug);
+  const [branding, setBranding] = useState<TenantBranding | null>(null);
+  const [brandingError, setBrandingError] = useState(false);
+  const [brandingNotFound, setBrandingNotFound] = useState(false);
+  const [brandingAttempt, setBrandingAttempt] = useState(0);
 
   useEffect(() => {
-    if (!company) return;
+    if (!companySlug) return;
+    let active = true;
+    setBranding(null);
+    setBrandingError(false);
+    setBrandingNotFound(false);
+    api.get<TenantBranding>(`/tenants/${encodeURIComponent(companySlug)}/branding`)
+      .then(({ data }) => {
+        if (active) setBranding(data);
+      })
+      .catch((error: unknown) => {
+        if (!active) return;
+        if (axios.isAxiosError(error) && error.response?.status === 404) {
+          setBrandingNotFound(true);
+        } else {
+          setBrandingError(true);
+        }
+      });
+    return () => {
+      active = false;
+    };
+  }, [companySlug, brandingAttempt]);
+
+  useEffect(() => {
+    if (!branding) return;
     const previousTitle = document.title;
-    document.title = `${company.name} employee sign-in | ERP workspace`;
+    document.title = `${branding.portalTitle} | ERP workspace`;
     return () => {
       document.title = previousTitle;
     };
-  }, [company]);
+  }, [branding?.portalTitle]);
 
-  if (!company) return <Navigate to="/login" replace />;
+  if (!companySlug || brandingNotFound) return <Navigate to="/login" replace />;
+  if (brandingError) {
+    return (
+      <main className="grid min-h-screen place-items-center bg-slate-50 p-6">
+        <section className="max-w-md rounded-xl border border-red-200 bg-white p-6 text-slate-900">
+          <h1 className="text-lg font-semibold">Company branding unavailable</h1>
+          <p className="mt-2 text-sm text-slate-600">The tenant's current branding could not be loaded. Retry before signing in.</p>
+          <button
+            type="button"
+            className="mt-4 rounded-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white"
+            onClick={() => setBrandingAttempt((attempt) => attempt + 1)}
+          >
+            Retry
+          </button>
+        </section>
+      </main>
+    );
+  }
+  if (!branding) {
+    return (
+      <main className="grid min-h-screen place-items-center bg-slate-50 text-sm text-slate-600" role="status">
+        Loading company branding…
+      </main>
+    );
+  }
 
-  const style = company.loginStyle;
-  const primaryColor = company.primaryColor ?? company.theme.primary;
-  const accentColor = company.accentColor ?? company.theme.accent;
+  const defaultCompany = makeDefaultCompanyConfig(branding.domainType, branding.name);
+  const baseCompany = configuredCompany ?? defaultCompany;
+  const logoAsset = getSeededCompanyBrandAsset(branding.slug);
+  const company = {
+    ...baseCompany,
+    slug: branding.slug,
+    name: branding.name,
+    logoUrl: resolveCompanyLogoUrl(branding.slug, branding.logoUrl) ?? undefined,
+    primaryColor: branding.primaryColor,
+    accentColor: branding.accentColor,
+    tagline: branding.tagline ?? undefined,
+    theme: {
+      ...baseCompany.theme,
+      primary: branding.primaryColor,
+      ink: branding.secondaryColor,
+      accent: branding.accentColor
+    }
+  };
+  const displayCompany = {
+    ...company,
+    name: branding.name
+  };
+  const style = displayCompany.loginStyle;
+  const primaryColor = displayCompany.primaryColor ?? displayCompany.theme.primary;
+  const accentColor = displayCompany.accentColor ?? displayCompany.theme.accent;
   const themeStyle = {
     "--company-primary": primaryColor,
     "--company-accent": accentColor,
     "--picker-accent": primaryColor,
-    "--company-ink": company.theme.ink,
+    "--company-ink": displayCompany.theme.ink,
     "--company-panel-background": "#ffffff",
     "--company-soft": company.theme.soft,
     "--company-hero-background": style?.heroBackgroundColor ?? company.theme.ink,
@@ -56,42 +167,49 @@ export function CompanyBrandLoginPage() {
     "--company-privacy-dot-shadow": style?.privacyDotShadow,
     "--company-brand-logo-height": style?.logoHeight ?? "38px"
   } as CSSProperties;
-  const CompanyIcon = company.icon;
+  const CompanyIcon = displayCompany.icon;
 
   return (
-    <main className="branded-login" data-company={company.slug} style={themeStyle}>
-      <section className="branded-login__hero" aria-label={`${company.name} employee workspace`}>
+    <main className="branded-login" data-company={displayCompany.slug} style={themeStyle}>
+      <section className="branded-login__hero" aria-label={`${displayCompany.name} employee workspace`}>
         <div className="branded-login__hero-noise" aria-hidden="true" />
-        {company.heroImageUrl && (
+        {displayCompany.heroImageUrl && (
           <img
             className="branded-login__hero-artwork"
-            src={company.heroImageUrl}
+            src={displayCompany.heroImageUrl}
             alt=""
             aria-hidden="true"
           />
         )}
         <header className="branded-login__brand">
           {company.logoUrl ? (
-            <img className="branded-login__brand-logo" src={company.logoUrl} alt="" aria-hidden="true" />
+            <img
+              className={`branded-login__brand-logo ${
+                logoAsset?.loginSurface === "light" ? "branded-login__brand-logo--light-surface" : ""
+              }`}
+              src={company.logoUrl}
+              alt=""
+              aria-hidden="true"
+            />
           ) : (
             <span className="branded-login__brand-mark" aria-hidden="true">{company.initials}</span>
           )}
           <span className="branded-login__brand-copy">
-            <strong>{company.name}</strong>
-            <small>{company.tagline ?? `${company.category} · Employee workspace`}</small>
+            <strong>{displayCompany.name}</strong>
+            <small>{displayCompany.tagline ?? `${displayCompany.category} · Employee workspace`}</small>
           </span>
           <span className="branded-login__demo-label">ERP portal</span>
         </header>
 
         <div className="branded-login__hero-copy">
-          <p className="branded-login__eyebrow">{company.eyebrow}</p>
-          <h1>{company.headline}</h1>
-          {company.description && <p>{company.description}</p>}
+          <p className="branded-login__eyebrow">{displayCompany.eyebrow}</p>
+          <h1>{displayCompany.headline}</h1>
+          {displayCompany.description && <p>{displayCompany.description}</p>}
         </div>
 
         <p className="branded-login__hero-footnote">
           <ShieldCheck size={15} aria-hidden="true" />
-          {company.loginCopy?.heroFootnote ?? "Access is limited to verified company members."}
+          {displayCompany.loginCopy?.heroFootnote ?? "Access is limited to verified company members."}
         </p>
       </section>
 
@@ -103,22 +221,22 @@ export function CompanyBrandLoginPage() {
           </Link>
           <span className="branded-login__company-short">
             <CompanyIcon size={16} aria-hidden="true" />
-            {company.name}
+            {displayCompany.name}
           </span>
         </div>
         <div className="branded-login__form-wrap">
-          <CompanyLoginForm company={company} />
+          <CompanyLoginForm company={displayCompany} />
           <div className="branded-login__help">
             <span className="branded-login__help-icon" aria-hidden="true">?</span>
             <span>
-              {company.loginCopy?.supportText ?? "Need access? Contact your company administrator."}
+              {displayCompany.loginCopy?.supportText ?? "Need access? Contact your company administrator."}
             </span>
             <ArrowUpRight size={15} aria-hidden="true" />
           </div>
         </div>
         <footer className="branded-login__footer">
-          <span>{company.loginCopy?.footerLabel ?? "ERP employee access"}</span>
-          <span>{company.loginCopy?.footerDetail ?? "Private · Protected · Company-scoped"}</span>
+          <span>{displayCompany.loginCopy?.footerLabel ?? "ERP employee access"}</span>
+          <span>{displayCompany.loginCopy?.footerDetail ?? "Private · Protected · Company-scoped"}</span>
         </footer>
       </section>
     </main>

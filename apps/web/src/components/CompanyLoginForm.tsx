@@ -17,10 +17,6 @@ const loginSchema = z.object({
 type LoginValues = z.infer<typeof loginSchema>;
 
 export function CompanyLoginForm({ company }: { company: CompanyLoginLink }) {
-  const isIciciBank = company.slug === "icici-bank";
-  const isBlinkit = company.slug === "blinkit";
-  const isXpressBees = company.slug === "xpressbees";
-  const isRelianceRetail = company.slug === "reliance-retail";
   const [showPassword, setShowPassword] = useState(false);
   const [serverError, setServerError] = useState("");
   const setUser = useAuthStore((state) => state.setUser);
@@ -54,21 +50,14 @@ export function CompanyLoginForm({ company }: { company: CompanyLoginLink }) {
   return (
     <>
       <p className="branded-login__form-eyebrow">
-        {isIciciBank
-          ? "Welcome to your workspace"
-          : isBlinkit || isXpressBees
-            ? "Workspace access"
-            : isRelianceRetail
-              ? "Retail workspace access"
-            : "Welcome back"}
+        {company.loginCopy?.formEyebrow ?? "Welcome back"}
       </p>
       <h2 className="branded-login__form-title">
-        {isBlinkit ? "Blinkit workspace sign-in" : `Sign in to ${company.name}`}
+        {company.loginCopy?.formTitle ?? `Sign in to ${company.name}`}
       </h2>
       <p className="branded-login__form-description">
-        {isXpressBees || isRelianceRetail
-          ? "Enter your registered work email and password to access your workspace."
-          : "Use the work email and password registered for this employee workspace."}
+        {company.loginCopy?.formDescription ??
+          "Use the work email and password registered for this employee workspace."}
       </p>
 
       <form onSubmit={onSubmit} className="branded-login__form" noValidate aria-busy={isSubmitting}>
@@ -130,15 +119,8 @@ export function CompanyLoginForm({ company }: { company: CompanyLoginLink }) {
 
       <p className="branded-login__privacy">
         <span className="branded-login__privacy-dot" aria-hidden="true" />
-        {isIciciBank
-          ? "Sign in with your company credentials to continue."
-          : isBlinkit
-            ? "Use your registered workspace credentials."
-            : isXpressBees
-              ? "Sign in with your registered work account."
-              : isRelianceRetail
-                ? "Sign in with your registered work account."
-            : "Your password is verified by the ERP authentication service."}
+        {company.loginCopy?.privacyText ??
+          "Your password is verified by the ERP authentication service."}
       </p>
     </>
   );

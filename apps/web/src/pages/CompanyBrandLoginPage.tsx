@@ -5,13 +5,6 @@ import { CompanyLoginForm } from "../components/CompanyLoginForm";
 import { getCompanyLoginLink } from "../data/company-login-links";
 import "../styles/company-login.css";
 
-const heroAssets = {
-  "icici-bank": "/brands/ICICI-Bank-Hero-Section-Login-Page.png",
-  xpressbees: "/brands/Xpress-Bees-Hero-Section-Login-page.png",
-  blinkit: "/brands/Blinkit-Hero-Section-Login-Page.png",
-  "reliance-retail": "/brands/Reliance-Retail-Hero-Section-Login-Page.png"
-} as const;
-
 export function CompanyBrandLoginPage() {
   const { companySlug } = useParams();
   const company = getCompanyLoginLink(companySlug);
@@ -27,76 +20,65 @@ export function CompanyBrandLoginPage() {
 
   if (!company) return <Navigate to="/login" replace />;
 
-  const isIciciBank = company.slug === "icici-bank";
-  const isBlinkit = company.slug === "blinkit";
-  const isXpressBees = company.slug === "xpressbees";
-  const isRelianceRetail = company.slug === "reliance-retail";
-  const CompanyIcon = company.icon;
-  const heroAsset = heroAssets[company.slug];
+  const style = company.loginStyle;
+  const primaryColor = company.primaryColor ?? company.theme.primary;
+  const accentColor = company.accentColor ?? company.theme.accent;
   const themeStyle = {
-    "--company-primary": company.theme.primary,
+    "--company-primary": primaryColor,
+    "--company-accent": accentColor,
+    "--picker-accent": primaryColor,
     "--company-ink": company.theme.ink,
-    "--company-accent": company.theme.accent,
-    "--company-surface": company.theme.surface,
+    "--company-panel-background": "#ffffff",
     "--company-soft": company.theme.soft,
-    "--company-hero-image": `url("${heroAsset}")`
+    "--company-hero-background": style?.heroBackgroundColor ?? company.theme.ink,
+    "--company-hero-text": style?.heroTextColor ?? "#ffffff",
+    "--company-hero-muted": style?.heroMutedColor ?? "rgba(255, 255, 255, 0.64)",
+    "--company-hero-demo-label": style?.heroDemoLabelColor ?? "rgba(255, 255, 255, 0.72)",
+    "--company-hero-footnote": style?.heroFootnoteColor ?? "rgba(255, 255, 255, 0.92)",
+    "--company-hero-overlay":
+      style?.heroOverlay ?? "linear-gradient(180deg, rgba(0, 0, 0, 0.18), rgba(0, 0, 0, 0.58))",
+    "--company-hero-eyebrow": style?.heroEyebrowColor ?? accentColor,
+    "--company-hero-copy-offset": style?.heroCopyOffset ?? "clamp(72px, 11vh, 126px)",
+    "--company-hero-mobile-copy-offset": style?.heroMobileCopyOffset ?? "38px",
+    "--company-hero-description-display": style?.heroDescriptionDisplay ?? "block",
+    "--company-hero-title-shadow": style?.heroTitleTextShadow ?? "none",
+    "--company-hero-footnote-shadow":
+      style?.heroFootnoteTextShadow ?? "0 1px 12px rgba(0, 0, 0, 0.58)",
+    "--company-form-eyebrow": style?.formEyebrowColor ?? primaryColor,
+    "--company-back-link-color": style?.backLinkColor,
+    "--company-link-color": style?.linkColor ?? primaryColor,
+    "--company-field-border": style?.inputBorderColor ?? "#dce2e9",
+    "--company-submit-background": style?.buttonBackground ?? primaryColor,
+    "--company-submit-hover-background": style?.buttonHoverBackground ?? primaryColor,
+    "--company-submit-hover-filter": style?.buttonHoverFilter ?? "brightness(0.95)",
+    "--company-submit-shadow": style?.buttonShadow,
+    "--company-privacy-dot": style?.privacyDotColor,
+    "--company-privacy-dot-shadow": style?.privacyDotShadow,
+    "--company-brand-logo-height": style?.logoHeight ?? "38px"
   } as CSSProperties;
+  const CompanyIcon = company.icon;
 
   return (
     <main className="branded-login" data-company={company.slug} style={themeStyle}>
       <section className="branded-login__hero" aria-label={`${company.name} employee workspace`}>
         <div className="branded-login__hero-noise" aria-hidden="true" />
+        {company.heroImageUrl && (
+          <img
+            className="branded-login__hero-artwork"
+            src={company.heroImageUrl}
+            alt=""
+            aria-hidden="true"
+          />
+        )}
         <header className="branded-login__brand">
-          {isBlinkit && (
-            <img
-              className="branded-login__brand-logo branded-login__brand-logo--blinkit"
-              src="/brands/Blinkit-Logo.png"
-              alt="Blinkit"
-            />
-          )}
-          {isXpressBees && (
-            <img
-              className="branded-login__brand-logo branded-login__brand-logo--xpressbees"
-              src="/brands/Xpress-Bees-Logo.png"
-              alt="Xpressbees"
-            />
-          )}
-          {isIciciBank && (
-            <img
-              className="branded-login__brand-logo branded-login__brand-logo--icici"
-              src="/brands/ICICI-Logo.png"
-              alt="ICICI Bank"
-            />
-          )}
-          {company.slug === "reliance-retail" && (
-            <img
-              className="branded-login__brand-logo branded-login__brand-logo--reliance"
-              src="/brands/Reliance-Retail-Logo.png"
-              alt="Reliance Retail"
-            />
+          {company.logoUrl ? (
+            <img className="branded-login__brand-logo" src={company.logoUrl} alt="" aria-hidden="true" />
+          ) : (
+            <span className="branded-login__brand-mark" aria-hidden="true">{company.initials}</span>
           )}
           <span className="branded-login__brand-copy">
             <strong>{company.name}</strong>
-            <small
-              className={
-                isBlinkit
-                  ? "branded-login__brand-copy-small--blinkit"
-                  : isXpressBees
-                    ? "branded-login__brand-copy-small--xpressbees"
-                    : isRelianceRetail
-                      ? "branded-login__brand-copy-small--reliance"
-                    : undefined
-              }
-              aria-label={isBlinkit ? "Rapid delivery · Team workspace" : undefined}
-              aria-hidden={isBlinkit || isXpressBees || isRelianceRetail}
-            >
-              {isIciciBank ? "ICICI Bank Employee Portal" : `${company.category} · Employee workspace`}
-            </small>
-            {isBlinkit && (
-              <small className="branded-login__brand-copy-small--blinkit-visible">
-                Rapid delivery · Team workspace
-              </small>
-            )}
+            <small>{company.tagline ?? `${company.category} · Employee workspace`}</small>
           </span>
           <span className="branded-login__demo-label">ERP portal</span>
         </header>
@@ -109,17 +91,8 @@ export function CompanyBrandLoginPage() {
 
         <p className="branded-login__hero-footnote">
           <ShieldCheck size={15} aria-hidden="true" />
-          {isIciciBank
-            ? "For authorized employees only."
-            : isBlinkit
-              ? "For authorized team members only."
-              : isXpressBees
-                ? "For authorized logistics teams only."
-                : isRelianceRetail
-                  ? "For authorized retail teams only."
-                : "Access is limited to verified company members."}
+          {company.loginCopy?.heroFootnote ?? "Access is limited to verified company members."}
         </p>
-
       </section>
 
       <section className="branded-login__panel">
@@ -138,34 +111,14 @@ export function CompanyBrandLoginPage() {
           <div className="branded-login__help">
             <span className="branded-login__help-icon" aria-hidden="true">?</span>
             <span>
-              {isIciciBank
-                ? "Having trouble signing in? Contact your IT support team."
-                : isBlinkit
-                  ? "Need access? Contact your team administrator."
-                  : isXpressBees
-                    ? "Access support? Contact your logistics administrator"
-                    : isRelianceRetail
-                      ? "Need access? Contact your retail administrator."
-                    : "Need access? Contact your company administrator."}
+              {company.loginCopy?.supportText ?? "Need access? Contact your company administrator."}
             </span>
             <ArrowUpRight size={15} aria-hidden="true" />
           </div>
         </div>
         <footer className="branded-login__footer">
-          <span>{isBlinkit ? "Team workspace access" : isRelianceRetail ? "Retail workspace access" : "ERP employee access"}</span>
-          <span
-            className={
-              isXpressBees
-                ? "branded-login__footer-detail--xpressbees"
-                : isRelianceRetail
-                  ? "branded-login__footer-detail--reliance"
-                  : undefined
-            }
-          >
-            {isIciciBank
-              ? "Secure sign-in · Employee access · Work account required"
-              : "Private · Protected · Company-scoped"}
-          </span>
+          <span>{company.loginCopy?.footerLabel ?? "ERP employee access"}</span>
+          <span>{company.loginCopy?.footerDetail ?? "Private · Protected · Company-scoped"}</span>
         </footer>
       </section>
     </main>

@@ -4,20 +4,6 @@ import { Link } from "react-router-dom";
 import { companyLoginLinks } from "../data/company-login-links";
 import "../styles/company-login.css";
 
-const companyLogos = {
-  "reliance-retail": "/brands/Reliance-Retail-Logo.png",
-  "icici-bank": "/brands/ICICI-Logo.png",
-  blinkit: "/brands/Blinkit-Logo.png",
-  xpressbees: "/brands/Xpress-Bees-Logo.png"
-} as const;
-
-const companyDescriptions = {
-  "reliance-retail": "Stores · Supply · Retail operations",
-  "icici-bank": "Banking · Services · Operations",
-  blinkit: "Delivery · Fulfilment · Operations",
-  xpressbees: "Logistics · Fleet · Shipments"
-} as const;
-
 function LegacyCompanyLoginPickerPage() {
   return (
     <main className="company-picker">
@@ -181,6 +167,7 @@ export function CompanyLoginPickerPage() {
           <nav className="workspace-picker__cards" aria-label="Company login links">
             {filteredCompanies.map((company, index) => {
               const sector = company.category.replace(/ workspace$/i, "");
+              const CompanyIcon = company.icon;
               return (
                 <Link
                   key={company.slug}
@@ -193,7 +180,7 @@ export function CompanyLoginPickerPage() {
                 >
                   <span className="workspace-picker__accent-bar" aria-hidden="true" />
                   <span className="workspace-picker__workspace-logo" aria-hidden="true">
-                    <img src={companyLogos[company.slug]} alt="" />
+                    {company.logoUrl ? <img src={company.logoUrl} alt="" /> : <CompanyIcon size={28} />}
                   </span>
                   <span className="workspace-picker__workspace-copy">
                     <span className="workspace-picker__workspace-name-row">
@@ -201,7 +188,7 @@ export function CompanyLoginPickerPage() {
                       <em>{sector}</em>
                     </span>
                     <span className="workspace-picker__workspace-meta">
-                      <span>{companyDescriptions[company.slug]}</span>
+                      <span>{company.pickerDescription ?? company.workspaceHint}</span>
                     </span>
                   </span>
                   <span className="workspace-picker__continue">

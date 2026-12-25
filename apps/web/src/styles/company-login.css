@@ -10,116 +10,6 @@
 }
 
 /* Final hero overrides keep the supplied artwork fully visible after legacy brand rules. */
-.branded-login[data-company="icici-bank"] {
-  --company-primary: #ea7122 !important;
-  --company-ink: #1a1a1a !important;
-  --company-accent: #a72d2a !important;
-  --company-surface: #fdfdfd !important;
-  --company-soft: #fff0e8 !important;
-}
-
-.branded-login[data-company="xpressbees"] {
-  --company-primary: #f16628 !important;
-  --company-ink: #17151f !important;
-  --company-accent: #f16628 !important;
-  --company-surface: #fefefe !important;
-  --company-soft: #fff0e8 !important;
-}
-
-.branded-login[data-company="blinkit"] {
-  --company-primary: #2b8a15 !important;
-  --company-ink: #1e1f1e !important;
-  --company-accent: #f7cb46 !important;
-  --company-surface: #fdfdfd !important;
-  --company-soft: #eef8e9 !important;
-}
-
-.branded-login[data-company="reliance-retail"] {
-  --company-primary: #df1e32 !important;
-  --company-ink: #111827 !important;
-  --company-accent: #03339f !important;
-  --company-surface: #ffffff !important;
-  --company-soft: #edf2ff !important;
-}
-
-.branded-login[data-company="icici-bank"] .branded-login__hero {
-  background: #a72d2a;
-  background-image: none;
-}
-
-.branded-login[data-company="blinkit"] .branded-login__hero {
-  background: #f7cb46;
-}
-
-.branded-login[data-company="xpressbees"] .branded-login__hero {
-  background: #1e1f1e;
-}
-
-.branded-login[data-company="reliance-retail"] .branded-login__hero {
-  background: #fdfdfd;
-  color: #1e1f1e;
-}
-
-.branded-login[data-company="reliance-retail"] .branded-login__brand-copy small,
-.branded-login[data-company="reliance-retail"] .branded-login__demo-label,
-.branded-login[data-company="reliance-retail"] .branded-login__hero-copy > p:last-child,
-.branded-login[data-company="reliance-retail"] .branded-login__hero-footnote {
-  color: rgba(30, 31, 30, 0.68);
-}
-
-.branded-login[data-company="reliance-retail"] .branded-login__hero-copy h1 {
-  color: #1e1f1e;
-}
-
-.branded-login[data-company] .branded-login__hero-noise,
-.branded-login[data-company] .branded-login__hero::before {
-  opacity: 0;
-  background: none;
-}
-
-.branded-login[data-company] .branded-login__art--image {
-  position: relative;
-  z-index: 0;
-  display: flex;
-  width: min(100%, 510px);
-  height: auto;
-  min-height: 260px;
-  flex: 1 1 auto;
-  align-items: center;
-  justify-content: center;
-  margin: 18px 0 24px;
-  overflow: visible;
-  transform: none;
-}
-
-.branded-login[data-company] .branded-login__hero-artwork {
-  position: static;
-  display: block;
-  width: auto;
-  height: 100%;
-  max-width: 100%;
-  max-height: 100%;
-  object-fit: contain;
-  object-position: center;
-}
-
-@media (max-width: 680px) {
-  .branded-login[data-company] .branded-login__art--image {
-    display: flex;
-    width: 100%;
-    min-height: 0;
-    height: auto;
-    flex: 0 0 auto;
-    margin: 18px 0;
-  }
-
-  .branded-login[data-company] .branded-login__hero-artwork {
-    width: 100%;
-    height: auto;
-    max-width: 100%;
-    max-height: none;
-  }
-}
 
 .company-picker__glow {
   position: absolute;
@@ -302,7 +192,7 @@
   grid-template-columns: minmax(0, 1.02fr) minmax(0, 0.98fr);
   min-height: 100vh;
   min-height: 100svh;
-  background: var(--company-surface);
+  background: var(--company-panel-background, #ffffff);
   color: #1a2635;
   font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
@@ -522,22 +412,6 @@
   height: 4px;
 }
 
-.branded-login[data-company="reliance-retail"] .branded-login__art-tile--icon {
-  border-radius: 18px 18px 27px 18px;
-}
-
-.branded-login[data-company="xpressbees"] .branded-login__art-orbit {
-  width: 320px;
-  height: 135px;
-  transform: translate(-50%, -50%) rotate(-16deg);
-}
-
-.branded-login[data-company="xpressbees"] .branded-login__art-orbit--inner {
-  width: 245px;
-  height: 95px;
-  transform: translate(-50%, -50%) rotate(12deg);
-}
-
 .branded-login__hero-footnote {
   display: flex;
   align-items: center;
@@ -557,7 +431,7 @@
   min-height: 100svh;
   flex-direction: column;
   padding: 34px clamp(24px, 5.2vw, 78px) 25px;
-  background: var(--company-surface);
+  background: var(--company-panel-background, #ffffff);
 }
 
 .branded-login__panel-top {
@@ -928,105 +802,6 @@
 }
 
 /* Supplied portrait hero artwork: preserve the complete frame for every company. */
-.branded-login[data-company] .branded-login__art--image {
-  position: relative;
-  z-index: 0;
-  display: flex;
-  width: min(100%, 510px);
-  height: auto;
-  min-height: 260px;
-  flex: 1 1 auto;
-  align-items: center;
-  justify-content: center;
-  margin: 18px 0 24px;
-  overflow: visible;
-  transform: none;
-}
-
-.branded-login[data-company] .branded-login__hero-artwork {
-  display: block;
-  width: auto;
-  height: 100%;
-  max-width: 100%;
-  max-height: 100%;
-  object-fit: contain;
-  object-position: center;
-}
-
-.branded-login[data-company="icici-bank"] .branded-login__hero {
-  background: #a72d2a;
-}
-
-.branded-login[data-company="icici-bank"] .branded-login__hero::before,
-.branded-login[data-company="xpressbees"] .branded-login__hero::before,
-.branded-login[data-company="blinkit"] .branded-login__hero::before,
-.branded-login[data-company="reliance-retail"] .branded-login__hero::before {
-  background: none;
-}
-
-.branded-login[data-company="icici-bank"] .branded-login__hero,
-.branded-login[data-company="xpressbees"] .branded-login__hero,
-.branded-login[data-company="blinkit"] .branded-login__hero {
-  color: #ffffff;
-}
-
-.branded-login[data-company="xpressbees"] {
-  --company-primary: #f16628 !important;
-  --company-ink: #17151f !important;
-  --company-accent: #f16628 !important;
-  --company-surface: #fefefe !important;
-  --company-soft: #fff0e8 !important;
-}
-
-.branded-login[data-company="xpressbees"] .branded-login__hero {
-  background: #17151f;
-}
-
-.branded-login[data-company="blinkit"] .branded-login__hero {
-  background: #f7cb46;
-}
-
-.branded-login[data-company="reliance-retail"] {
-  --company-primary: #df1e32 !important;
-  --company-ink: #111827 !important;
-  --company-accent: #03339f !important;
-  --company-surface: #ffffff !important;
-  --company-soft: #edf2ff !important;
-}
-
-.branded-login[data-company="reliance-retail"] .branded-login__hero {
-  background: #ffffff;
-  color: #111827;
-}
-
-.branded-login[data-company="reliance-retail"] .branded-login__brand-copy small,
-.branded-login[data-company="reliance-retail"] .branded-login__demo-label,
-.branded-login[data-company="reliance-retail"] .branded-login__hero-copy > p:last-child,
-.branded-login[data-company="reliance-retail"] .branded-login__hero-footnote {
-  color: rgba(17, 24, 39, 0.68);
-}
-
-.branded-login[data-company="reliance-retail"] .branded-login__hero-copy h1 {
-  color: #111827;
-}
-
-@media (max-width: 680px) {
-  .branded-login[data-company] .branded-login__art--image {
-    display: flex;
-    width: 100%;
-    min-height: 0;
-    height: auto;
-    flex: 0 0 auto;
-    margin: 18px 0;
-  }
-
-  .branded-login[data-company] .branded-login__hero-artwork {
-    width: 100%;
-    height: auto;
-    max-width: 100%;
-    max-height: none;
-  }
-}
 
 @media (max-width: 390px) {
   .company-picker__category {
@@ -1672,563 +1447,147 @@
   }
 }
 
-/* ICICI Bank theme: intentionally scoped so other company login pages are unchanged. */
-.branded-login[data-company="icici-bank"] {
-  --company-primary: #e35205 !important;
-  --company-ink: #1a1a1a !important;
-  --company-accent: #f58220 !important;
-  --company-surface: #ffffff !important;
-  --company-soft: #fff1e8 !important;
-  --picker-accent: #e35205;
-  color: #1a1a1a;
+.branded-login {
+  --company-primary: #466a91;
+  --company-accent: #7893a9;
+  --company-ink: #172a3f;
+  --company-panel-background: #ffffff;
+  --company-soft: #eef2f6;
 }
 
-.branded-login[data-company="icici-bank"] .branded-login__brand-logo {
-  display: block;
-  width: 42px;
-  height: 42px;
-  flex: 0 0 42px;
-  object-fit: contain;
-  object-position: center;
-  padding: 0;
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-  box-shadow: none;
+.branded-login__hero {
+  background-color: var(--company-hero-background, var(--company-ink));
+  color: var(--company-hero-text, #ffffff);
 }
 
-.branded-login[data-company="icici-bank"] .branded-login__hero {
-  background-color: #9e1b1b;
-  background-image:
-    linear-gradient(
-      180deg,
-      rgba(200, 60, 0, 0.4) 0%,
-      rgba(20, 10, 5, 0.2) 50%,
-      rgba(10, 5, 0, 0.65) 100%
-    ),
-    url("/brands/ICICI%20login%20logo.png");
-  background-size: cover, cover;
-  background-position: center bottom, center bottom;
-  background-repeat: no-repeat, no-repeat;
-  color: #ffffff;
+.branded-login__hero::before {
+  z-index: 1;
+  inset: 0;
+  background: var(
+    --company-hero-overlay,
+    linear-gradient(180deg, rgba(0, 0, 0, 0.18), rgba(0, 0, 0, 0.58))
+  );
 }
 
-.branded-login[data-company="icici-bank"] .branded-login__hero::before {
-  background: none;
-}
-
-.branded-login[data-company="icici-bank"] .branded-login__hero-noise {
-  opacity: 0;
-}
-
-.branded-login[data-company="icici-bank"] .branded-login__art {
-  visibility: hidden;
-}
-
-.branded-login[data-company="icici-bank"] .branded-login__brand-copy small,
-.branded-login[data-company="icici-bank"] .branded-login__demo-label,
-.branded-login[data-company="icici-bank"] .branded-login__eyebrow,
-.branded-login[data-company="icici-bank"] .branded-login__hero-copy > p:last-child,
-.branded-login[data-company="icici-bank"] .branded-login__hero-footnote {
-  color: #ffffff;
-}
-
-.branded-login[data-company="icici-bank"] .branded-login__hero-copy > p:last-child {
+.branded-login__hero-noise {
   display: none;
 }
 
-.branded-login[data-company="icici-bank"] .branded-login__back,
-.branded-login[data-company="icici-bank"] .branded-login__forgot,
-.branded-login[data-company="icici-bank"] .branded-login__remember {
-  color: #e35205;
-}
-
-.branded-login[data-company="icici-bank"] .branded-login__form-eyebrow {
-  color: #e35205;
-  font-weight: 600;
-  letter-spacing: 0.05em;
-}
-
-.branded-login[data-company="icici-bank"] .branded-login__error,
-.branded-login[data-company="icici-bank"] .branded-login__field-error {
-  color: #e35205;
-}
-
-.branded-login[data-company="icici-bank"] .branded-login__error {
-  border-color: rgba(158, 27, 27, 0.2);
-}
-
-.branded-login[data-company="icici-bank"] .branded-login__submit {
-  background: linear-gradient(135deg, #e35205, #f58220);
-}
-
-.branded-login[data-company="icici-bank"] .branded-login__submit:hover:not(:disabled) {
-  background: #9e1b1b;
-  filter: none;
-}
-
-/* Blinkit palette and artwork are scoped to this company login only. */
-.branded-login[data-company="blinkit"] {
-  --company-primary: #0c831f !important;
-  --company-ink: #0c170e !important;
-  --company-accent: #ffd34e !important;
-  --company-surface: #fbfcf8 !important;
-  --company-soft: #e9f4e8 !important;
-  --picker-accent: #0c831f;
-  color: #111711;
-}
-
-.branded-login[data-company="blinkit"] .branded-login__brand-mark {
-  border-color: rgba(255, 211, 78, 0.42);
-  background: #0c170e;
-  color: #ffd34e;
-}
-
-.branded-login[data-company="blinkit"] .branded-login__brand-logo--blinkit {
-  display: block;
-  width: 42px;
-  height: 42px;
-  flex: 0 0 42px;
-  border: 0;
-  border-radius: 50%;
-  box-shadow: none;
-  object-fit: cover;
-  object-position: center;
-}
-
-.branded-login[data-company="blinkit"] .branded-login__field input {
-  border-color: #cbdcc9;
-}
-
-.branded-login[data-company="blinkit"] .branded-login__back,
-.branded-login[data-company="blinkit"] .branded-login__forgot {
-  color: #0c831f;
-}
-
-.branded-login[data-company="blinkit"] .branded-login__back:hover,
-.branded-login[data-company="blinkit"] .branded-login__forgot:hover {
-  color: #073b1a;
-}
-
-.branded-login[data-company="blinkit"] .branded-login__art--image {
+.branded-login__hero-artwork {
   position: absolute;
   z-index: 0;
-  inset: 0;
-  width: auto;
-  max-width: none;
-  height: auto;
-  margin: 0;
-  overflow: hidden;
-}
-
-.branded-login[data-company="blinkit"] .branded-login__hero-artwork {
-  position: absolute;
   inset: 0;
   display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: center center;
+  object-position: center;
 }
 
-.branded-login[data-company="blinkit"] .branded-login__hero::before {
-  z-index: 1;
-  background:
-    linear-gradient(
-      180deg,
-      rgba(4, 16, 8, 0.54) 0%,
-      rgba(4, 16, 8, 0.34) 36%,
-      rgba(4, 16, 8, 0.08) 62%,
-      rgba(4, 16, 8, 0.5) 100%
-    ),
-    linear-gradient(90deg, rgba(4, 16, 8, 0.16), transparent 76%);
-}
-
-.branded-login[data-company="blinkit"] .branded-login__brand,
-.branded-login[data-company="blinkit"] .branded-login__hero-copy,
-.branded-login[data-company="blinkit"] .branded-login__hero-footnote {
+.branded-login__hero > *:not(.branded-login__hero-noise):not(.branded-login__hero-artwork) {
   position: relative;
   z-index: 2;
 }
 
-.branded-login[data-company="blinkit"] .branded-login__hero-copy h1,
-.branded-login[data-company="blinkit"] .branded-login__hero-copy > p:last-child {
-  text-shadow: 0 2px 18px rgba(0, 0, 0, 0.42);
+.branded-login__brand {
+  gap: 8px;
 }
 
-.branded-login[data-company="blinkit"] .branded-login__eyebrow {
-  color: #fff;
-}
-
-@media (min-width: 681px) {
-  .branded-login[data-company="blinkit"] .branded-login__hero-copy {
-    margin-top: calc(clamp(72px, 11vh, 126px) + 32px + 1in);
-  }
-}
-
-.branded-login[data-company="blinkit"] .branded-login__submit {
-  background: linear-gradient(135deg, #073b1a, #0c831f);
-  box-shadow: 0 9px 20px rgba(12, 131, 31, 0.22), inset 0 0 0 1px rgba(255, 211, 78, 0.22);
-}
-
-.branded-login[data-company="blinkit"] .branded-login__submit:hover:not(:disabled) {
-  background: linear-gradient(135deg, #0c831f, #18a334);
-  filter: none;
-}
-
-.branded-login[data-company="blinkit"] .branded-login__privacy-dot {
-  background: #0c831f;
-  box-shadow: 0 0 0 3px rgba(255, 211, 78, 0.28);
-}
-
-@media (min-width: 681px) {
-  .branded-login[data-company="blinkit"] .branded-login__hero-footnote {
-    margin-top: auto;
-  }
-}
-
-@media (max-width: 680px) {
-  .branded-login[data-company="icici-bank"] .branded-login__brand-logo {
-    width: 36px;
-    height: 36px;
-    flex-basis: 36px;
-  }
-}
-
-@media (max-width: 680px) {
-  .branded-login[data-company="blinkit"] .branded-login__hero-copy {
-    margin-top: calc(62px + 1in);
-  }
-
-  .branded-login[data-company="blinkit"] .branded-login__brand-logo--blinkit {
-    width: 36px;
-    height: 36px;
-    flex-basis: 36px;
-  }
-
-  .branded-login[data-company="blinkit"] .branded-login__art--image {
-    position: relative;
-    inset: auto;
-    display: block;
-    width: 100%;
-    max-width: none;
-    height: auto;
-    min-height: 0;
-    margin: 18px 0;
-    overflow: visible;
-  transform: none;
-  }
-
-  .branded-login[data-company="blinkit"] .branded-login__hero-artwork {
-    position: static;
-    width: 100%;
-    height: auto;
-    max-width: 100%;
-    max-height: none;
-    object-fit: contain;
-    object-position: center center;
-  }
-
-  .branded-login[data-company="blinkit"] .branded-login__hero {
-    min-height: 0;
-  }
-
-  .branded-login[data-company="blinkit"] .branded-login__panel {
-    min-height: calc(100vh - 220px);
-    min-height: calc(100svh - 220px);
-  }
-
-  .branded-login[data-company="blinkit"] .branded-login__form-wrap {
-    padding: 34px 0;
-  }
-}
-
-/* Keep supplied portrait artwork and palettes authoritative after legacy brand rules. */
-.branded-login[data-company="icici-bank"] {
-  --company-primary: #ea7122 !important;
-  --company-ink: #1a1a1a !important;
-  --company-accent: #a72d2a !important;
-  --company-surface: #fdfdfd !important;
-  --company-soft: #fff0e8 !important;
-}
-
-.branded-login[data-company="xpressbees"] {
-  --company-primary: #f16628 !important;
-  --company-ink: #1e1f1e !important;
-  --company-accent: #f16628 !important;
-  --company-surface: #fefefe !important;
-  --company-soft: #fff0e8 !important;
-}
-
-.branded-login[data-company="blinkit"] {
-  --company-primary: #2b8a15 !important;
-  --company-ink: #1e1f1e !important;
-  --company-accent: #f7cb46 !important;
-  --company-surface: #fdfdfd !important;
-  --company-soft: #eef8e9 !important;
-}
-
-.branded-login[data-company="reliance-retail"] {
-  --company-primary: #df1e32 !important;
-  --company-ink: #1e1f1e !important;
-  --company-accent: #03339f !important;
-  --company-surface: #fdfdfd !important;
-  --company-soft: #edf2ff !important;
-}
-
-.branded-login[data-company="icici-bank"] .branded-login__hero {
-  background: #a72d2a !important;
-  background-image: none !important;
-}
-
-.branded-login[data-company="xpressbees"] .branded-login__hero {
-  background: #1e1f1e !important;
-}
-
-.branded-login[data-company="blinkit"] .branded-login__hero {
-  background: #f7cb46 !important;
-}
-
-.branded-login[data-company="reliance-retail"] .branded-login__hero {
-  background: #fdfdfd !important;
-  color: #1e1f1e !important;
-}
-
-.branded-login[data-company] .branded-login__hero-noise,
-.branded-login[data-company] .branded-login__hero::before {
-  opacity: 0 !important;
-  background: none !important;
-}
-
-.branded-login[data-company] .branded-login__art--image {
-  position: relative !important;
-  inset: auto !important;
-  z-index: 0;
-  display: flex !important;
-  width: min(100%, 510px) !important;
-  height: clamp(220px, 45vh, 470px) !important;
-  min-height: 0 !important;
-  flex: 0 1 auto;
-  align-items: center;
-  justify-content: center;
-  margin: 18px 0 24px !important;
-  overflow: visible !important;
-  transform: none !important;
-  visibility: visible !important;
-}
-
-.branded-login[data-company] .branded-login__hero-artwork {
-  position: static !important;
+.branded-login__brand-logo {
   display: block;
-  width: auto !important;
-  height: 100% !important;
-  max-width: 100% !important;
-  max-height: 100% !important;
-  object-fit: contain !important;
-  object-position: center !important;
+  width: auto;
+  height: var(--company-brand-logo-height, 38px);
+  flex: 0 0 auto;
+  object-fit: contain;
+  object-position: center;
 }
 
-.branded-login[data-company="reliance-retail"] .branded-login__brand-copy small,
-.branded-login[data-company="reliance-retail"] .branded-login__demo-label,
-.branded-login[data-company="reliance-retail"] .branded-login__hero-copy > p:last-child,
-.branded-login[data-company="reliance-retail"] .branded-login__hero-footnote {
-  color: rgba(30, 31, 30, 0.68) !important;
+.branded-login__brand-copy small {
+  color: var(--company-hero-muted, rgba(255, 255, 255, 0.64));
 }
 
-.branded-login[data-company="reliance-retail"] .branded-login__hero-copy h1 {
-  color: #1e1f1e !important;
+.branded-login__demo-label {
+  color: var(--company-hero-demo-label, rgba(255, 255, 255, 0.72));
 }
 
-@media (max-width: 680px) {
-  .branded-login[data-company] .branded-login__art--image {
-    display: flex !important;
-    width: 100% !important;
-    min-height: 0 !important;
-    height: auto !important;
-    flex: 0 0 auto;
-    margin: 18px 0 !important;
-  }
-
-  .branded-login[data-company] .branded-login__hero-artwork {
-    width: 100% !important;
-    height: auto !important;
-    max-width: 100% !important;
-    max-height: none !important;
-  }
+.branded-login__hero-copy {
+  margin-top: var(--company-hero-copy-offset, clamp(72px, 11vh, 126px));
 }
 
-/* Shared full-bleed hero treatment for every branded sign-in page. */
-.branded-login[data-company] .branded-login__hero {
-  min-height: 100vh !important;
-  min-height: 100svh !important;
-  background-color: var(--company-ink) !important;
-  background-image: var(--company-hero-image) !important;
-  background-position: center center !important;
-  background-repeat: no-repeat !important;
-  background-size: cover !important;
+.branded-login__eyebrow {
+  color: var(--company-hero-eyebrow, var(--company-accent));
 }
 
-.branded-login[data-company] .branded-login__hero::before {
-  z-index: 0 !important;
-  opacity: 1 !important;
-  background: linear-gradient(180deg, rgba(0, 0, 0, 0.18), rgba(0, 0, 0, 0.58)) !important;
+.branded-login__hero-copy h1 {
+  color: var(--company-hero-text, #ffffff);
+  text-shadow: var(--company-hero-title-shadow, none);
 }
 
-.branded-login[data-company] .branded-login__hero > *:not(.branded-login__hero-noise) {
-  position: relative;
-  z-index: 1;
+.branded-login__hero-copy > p:last-child {
+  display: var(--company-hero-description-display, block);
+  color: var(--company-hero-muted, rgba(255, 255, 255, 0.64));
 }
 
-.branded-login[data-company] .branded-login__hero-footnote {
+.branded-login__hero-footnote {
   align-self: flex-start;
-  margin-top: auto !important;
+  margin-top: auto;
   margin-bottom: 0;
-  color: rgba(255, 255, 255, 0.92) !important;
-  text-shadow: 0 1px 12px rgba(0, 0, 0, 0.58);
+  color: var(--company-hero-footnote, rgba(255, 255, 255, 0.92));
+  text-shadow: var(--company-hero-footnote-shadow, 0 1px 12px rgba(0, 0, 0, 0.58));
 }
 
-.branded-login[data-company] .branded-login__hero-footnote svg {
+.branded-login__hero-footnote svg {
   flex: 0 0 auto;
   color: currentColor;
 }
 
-.branded-login[data-company="reliance-retail"] .branded-login__hero::before {
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.58)) !important;
+.branded-login__back {
+  color: var(--company-back-link-color, var(--company-link-color, var(--company-primary)));
 }
 
-.branded-login[data-company="reliance-retail"] .branded-login__hero-footnote {
-  color: #111827 !important;
-  text-shadow: 0 1px 8px rgba(255, 255, 255, 0.58);
+.branded-login__forgot {
+  color: var(--company-link-color, var(--company-primary));
 }
 
-@media (min-width: 681px) {
-  .branded-login[data-company="reliance-retail"] .branded-login__hero-copy {
-    margin-top: clamp(48px, calc(11vh - 24px), 102px);
-  }
+.branded-login__back:hover,
+.branded-login__forgot:hover {
+  color: var(--company-link-hover, var(--company-primary));
+}
 
-  .branded-login[data-company="blinkit"] .branded-login__hero-copy {
-    margin-top: calc(clamp(72px, 11vh, 126px) + 32px + 1in - 4cm);
-  }
+.branded-login__form-eyebrow {
+  color: var(--company-form-eyebrow, var(--company-primary));
+}
+
+.branded-login__field input {
+  border-color: var(--company-field-border, #dce2e9);
+}
+
+.branded-login__submit {
+  background: var(--company-submit-background, var(--company-primary));
+  box-shadow: var(
+    --company-submit-shadow,
+    0 9px 20px color-mix(in srgb, var(--company-primary), transparent 78%)
+  );
+}
+
+.branded-login__submit:hover:not(:disabled) {
+  background: var(--company-submit-hover-background, var(--company-primary));
+  filter: var(--company-submit-hover-filter, brightness(0.95));
+}
+
+.branded-login__privacy-dot {
+  background: var(--company-privacy-dot, #729b82);
+  box-shadow: var(--company-privacy-dot-shadow, none);
 }
 
 @media (max-width: 680px) {
-  .branded-login[data-company] .branded-login__hero {
-    min-height: 100vh !important;
-    min-height: 100svh !important;
+  .branded-login__hero {
+    min-height: 100vh;
+    min-height: 100svh;
     padding: 20px 21px 28px;
   }
 
-  .branded-login[data-company="blinkit"] .branded-login__hero-copy {
-    margin-top: calc(62px + 1in - 4cm);
+  .branded-login__hero-copy {
+    margin-top: var(--company-hero-mobile-copy-offset, 38px);
   }
-}
-
-/* Blinkit-only header branding and compact workspace label. */
-.branded-login[data-company="blinkit"] .branded-login__brand {
-  gap: 8px;
-}
-
-.branded-login[data-company="blinkit"] .branded-login__brand-logo--blinkit {
-  display: block;
-  width: auto;
-  height: 38px;
-  flex: 0 0 auto;
-  object-fit: contain;
-  object-position: center;
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-  box-shadow: none;
-}
-
-.branded-login[data-company="blinkit"] .branded-login__brand-copy-small--blinkit {
-  display: none;
-  font-size: 0;
-}
-
-.branded-login[data-company="blinkit"] .branded-login__brand-copy-small--blinkit::after {
-  color: rgba(255, 255, 255, 0.64);
-  content: "Rapid delivery · Team workspace";
-  font-size: 10px;
-}
-
-.branded-login[data-company="blinkit"] .branded-login__brand-copy-small--blinkit-visible {
-  color: rgba(255, 255, 255, 0.64);
-  font-size: 10px;
-}
-
-/* Xpressbees-only header branding. */
-.branded-login[data-company="xpressbees"] .branded-login__brand {
-  gap: 8px;
-}
-
-.branded-login[data-company="xpressbees"] .branded-login__brand-logo--xpressbees {
-  display: block;
-  width: auto;
-  height: 38px;
-  flex: 0 0 auto;
-  object-fit: contain;
-  object-position: center;
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-  box-shadow: none;
-}
-
-.branded-login[data-company="xpressbees"] .branded-login__brand-copy-small--xpressbees {
-  font-size: 0;
-}
-
-.branded-login[data-company="xpressbees"] .branded-login__brand-copy-small--xpressbees::after {
-  color: rgba(255, 255, 255, 0.64);
-  content: "Logistics hub · Team workspace";
-  font-size: 10px;
-}
-
-.branded-login[data-company="xpressbees"] .branded-login__footer-detail--xpressbees {
-  font-size: 0;
-}
-
-.branded-login[data-company="xpressbees"] .branded-login__footer-detail--xpressbees::after {
-  content: "Secure access · Team workspace · Internal use";
-  font-size: 9px;
-}
-
-/* ICICI Bank and Reliance Retail header branding. */
-.branded-login[data-company="icici-bank"] .branded-login__brand,
-.branded-login[data-company="reliance-retail"] .branded-login__brand {
-  gap: 8px;
-}
-
-.branded-login[data-company="icici-bank"] .branded-login__brand-logo--icici,
-.branded-login[data-company="reliance-retail"] .branded-login__brand-logo--reliance {
-  display: block;
-  width: auto;
-  height: 38px;
-  flex: 0 0 auto;
-  object-fit: contain;
-  object-position: center;
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-  box-shadow: none;
-}
-
-.branded-login[data-company="reliance-retail"] .branded-login__brand-copy-small--reliance {
-  font-size: 0;
-}
-
-.branded-login[data-company="reliance-retail"] .branded-login__brand-copy-small--reliance::after {
-  color: rgba(17, 24, 39, 0.68);
-  content: "Retail operations · Team workspace";
-  font-size: 10px;
-}
-
-.branded-login[data-company="reliance-retail"] .branded-login__footer-detail--reliance {
-  font-size: 0;
-}
-
-.branded-login[data-company="reliance-retail"] .branded-login__footer-detail--reliance::after {
-  content: "Secure access · Retail teams · Internal use";
-  font-size: 9px;
 }
